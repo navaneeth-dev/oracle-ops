@@ -8,7 +8,7 @@ spec:
     matchLabels:
       app.kubernetes.io/name: recyclarr
       app.kubernetes.io/instance: recyclarr
-  # Recyclarr initiates scheduled syncs and has no inbound application service.
+  # Recyclarr schedules its own syncs; its HTTP API is not exposed by a Service.
   ingress:
     - {}
   egress:
