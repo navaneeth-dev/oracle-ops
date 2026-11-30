@@ -3,5 +3,6 @@ kind: Kustomization
 namespace: homelab
 resources:
   - recyclarr-config.yaml
+  - secret.yaml
   - helmrelease.yaml
   - networkpolicy.yaml
