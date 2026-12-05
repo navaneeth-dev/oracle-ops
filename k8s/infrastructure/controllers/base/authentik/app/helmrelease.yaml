@@ -45,6 +45,7 @@ spec:
         - authentik-blueprint-passkey
       secrets:
         - authentik-blueprint-silo
+        - authentik-blueprint-bookings
 
     server:
       route:

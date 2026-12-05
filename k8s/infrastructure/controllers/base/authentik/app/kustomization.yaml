@@ -8,6 +8,7 @@ resources:
   - secret-authentik.yaml
   - secret-smtp.yaml
   - secret-blueprint-silo.yaml
+  - secret-blueprint-bookings.yaml
   - cluster.yaml
   - helmrepository.yaml
   - helmrelease.yaml
