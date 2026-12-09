@@ -58,9 +58,13 @@ spec:
                   name: bookings-config
               - secretRef:
                   name: bookings-app
+              - secretRef:
+                  name: bookings-provider
+              - secretRef:
+                  name: bookings-notifications
             image:
               repository: ghcr.io/navaneeth-dev/movie-booking-backend
-              tag: sha-722a12040530a1e72f8730bc94c4e4e75734ec3d@sha256:99e6dc19c23927eece139eec6f66bafea6ee5caa34b4ba17d82d4f09147467ba
+              tag: sha-056b7e42e39be8bf2e1f854ef56b9aad31d8eac7@sha256:4f07a82a2731687f46cd1e6295258c880c00f4f5ac027d06424c457ccb64c3ff
             probes:
               liveness:
                 enabled: true
@@ -113,9 +117,13 @@ spec:
                   name: bookings-config
               - secretRef:
                   name: bookings-app
+              - secretRef:
+                  name: bookings-provider
+              - secretRef:
+                  name: bookings-notifications
             image:
               repository: ghcr.io/navaneeth-dev/movie-booking-backend
-              tag: sha-722a12040530a1e72f8730bc94c4e4e75734ec3d@sha256:99e6dc19c23927eece139eec6f66bafea6ee5caa34b4ba17d82d4f09147467ba
+              tag: sha-056b7e42e39be8bf2e1f854ef56b9aad31d8eac7@sha256:4f07a82a2731687f46cd1e6295258c880c00f4f5ac027d06424c457ccb64c3ff
             probes:
               liveness:
                 enabled: true
@@ -163,7 +171,7 @@ spec:
                   - ALL
             image:
               repository: ghcr.io/navaneeth-dev/movie-booking-web
-              tag: sha-722a12040530a1e72f8730bc94c4e4e75734ec3d@sha256:ea7be2cd43733b411a6c641a1ab2fad0c4af7d55b5f744bdcf471459fb4d0e3c
+              tag: sha-056b7e42e39be8bf2e1f854ef56b9aad31d8eac7@sha256:724140eab2566f4e84f8a6024c1e20bc94d01172b79e4aa83d6ae20528c5c8d2
             probes:
               liveness:
                 enabled: true
@@ -231,7 +239,7 @@ spec:
                 memory: 128Mi
             image:
               repository: ghcr.io/navaneeth-dev/movie-booking-backend
-              tag: sha-722a12040530a1e72f8730bc94c4e4e75734ec3d@sha256:99e6dc19c23927eece139eec6f66bafea6ee5caa34b4ba17d82d4f09147467ba
+              tag: sha-056b7e42e39be8bf2e1f854ef56b9aad31d8eac7@sha256:4f07a82a2731687f46cd1e6295258c880c00f4f5ac027d06424c457ccb64c3ff
         serviceAccount:
           name: default
     service:
