@@ -4,6 +4,8 @@ metadata:
   name: bookings
   namespace: bookings-dev
 spec:
+  # Hold application rollout until a corrected ARM64 image is pinned.
+  suspend: true
   interval: 1h
   timeout: 10m
   dependsOn:
