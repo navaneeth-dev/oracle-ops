@@ -4,8 +4,6 @@ metadata:
   name: bookings
   namespace: bookings-dev
 spec:
-  # Hold application rollout until a corrected ARM64 image is pinned.
-  suspend: true
   interval: 1h
   timeout: 10m
   dependsOn:
@@ -62,7 +60,7 @@ spec:
                   name: bookings-app
             image:
               repository: ghcr.io/navaneeth-dev/movie-booking-backend
-              tag: sha-5891721dee18ba221bde691cc2d466f60bd7d43c@sha256:9cb8e980afaa91c70107a5c9ac8bd70d17b30d695c9ed3665ba104370cdfb5f5
+              tag: sha-722a12040530a1e72f8730bc94c4e4e75734ec3d@sha256:99e6dc19c23927eece139eec6f66bafea6ee5caa34b4ba17d82d4f09147467ba
             probes:
               liveness:
                 enabled: true
@@ -117,7 +115,7 @@ spec:
                   name: bookings-app
             image:
               repository: ghcr.io/navaneeth-dev/movie-booking-backend
-              tag: sha-5891721dee18ba221bde691cc2d466f60bd7d43c@sha256:9cb8e980afaa91c70107a5c9ac8bd70d17b30d695c9ed3665ba104370cdfb5f5
+              tag: sha-722a12040530a1e72f8730bc94c4e4e75734ec3d@sha256:99e6dc19c23927eece139eec6f66bafea6ee5caa34b4ba17d82d4f09147467ba
             probes:
               liveness:
                 enabled: true
@@ -165,7 +163,7 @@ spec:
                   - ALL
             image:
               repository: ghcr.io/navaneeth-dev/movie-booking-web
-              tag: sha-5891721dee18ba221bde691cc2d466f60bd7d43c@sha256:bafc2844a0beae2633d74c25cea7988b6045a0c0df26363cd4c1f548f4ff44bc
+              tag: sha-722a12040530a1e72f8730bc94c4e4e75734ec3d@sha256:ea7be2cd43733b411a6c641a1ab2fad0c4af7d55b5f744bdcf471459fb4d0e3c
             probes:
               liveness:
                 enabled: true
@@ -233,7 +231,7 @@ spec:
                 memory: 128Mi
             image:
               repository: ghcr.io/navaneeth-dev/movie-booking-backend
-              tag: sha-5891721dee18ba221bde691cc2d466f60bd7d43c@sha256:9cb8e980afaa91c70107a5c9ac8bd70d17b30d695c9ed3665ba104370cdfb5f5
+              tag: sha-722a12040530a1e72f8730bc94c4e4e75734ec3d@sha256:99e6dc19c23927eece139eec6f66bafea6ee5caa34b4ba17d82d4f09147467ba
         serviceAccount:
           name: default
     service:
