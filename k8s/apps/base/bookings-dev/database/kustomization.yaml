@@ -11,3 +11,4 @@ resources:
   - temporal-visibility-database.yaml
   - temporal-visibility-secret.yaml
   - web-networkpolicy.yaml
+  - ghcr-secret.yaml

@@ -62,3 +62,5 @@ spec:
             - secretRef:
                 name: bookings-app
       terminationGracePeriodSeconds: 45
+      imagePullSecrets:
+        - name: bookings-ghcr
