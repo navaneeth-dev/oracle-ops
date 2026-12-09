@@ -1,0 +1,16 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: bookings-dev-migration
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./k8s/apps/base/bookings-dev/migration
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  timeout: 15m
+  wait: true
+  dependsOn:
+    - name: bookings-dev-temporal

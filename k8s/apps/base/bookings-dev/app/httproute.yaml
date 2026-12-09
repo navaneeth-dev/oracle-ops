@@ -1,0 +1,16 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: bookings-dev
+  namespace: bookings-dev
+spec:
+  parentRefs:
+    - name: reverse-proxy
+      namespace: envoy-gateway-system
+      kind: Gateway
+  hostnames:
+    - bookings-dev.${DOMAIN}
+  rules:
+    - backendRefs:
+        - name: bookings-web
+          port: 8080

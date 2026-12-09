@@ -26,7 +26,9 @@ GitOps-managed Kubernetes homelab on the Oracle Cloud Always Free tier.
 - **Observability:** VictoriaMetrics, Grafana and Fluent Bit. Public Instatus page at
   [status.fossindia.ovh](https://status.fossindia.ovh).
 - **Apps:** Silo, Audiobookshelf, the arr stack, Seerr, [Homepage](https://start.oci.fossindia.ovh) and
-  LibreSpeed.
+  LibreSpeed. [Bookings DEV](https://bookings-dev.oci.fossindia.ovh) is an owner-only
+  sample catalog using Go, PostgreSQL and Temporal durable timers. It has no live
+  bookings, payments, provider calls or email; its DEV database has no backups.
 
 ## Tech stack
 
@@ -55,6 +57,11 @@ GitOps-managed Kubernetes homelab on the Oracle Cloud Always Free tier.
     <td align="center" width="120"><a href="https://victoriametrics.com"><img src="docs/assets/logos/victoriametrics.svg" alt="VictoriaMetrics" height="48"></a><br>VictoriaMetrics</td>
     <td align="center" width="120"><a href="https://grafana.com"><img src="docs/assets/logos/grafana.svg" alt="Grafana" height="48"></a><br>Grafana</td>
     <td align="center" width="120"><a href="https://fluentbit.io"><img src="docs/assets/logos/fluent-bit.svg" alt="Fluent Bit" height="48"></a><br>Fluent Bit</td>
+  </tr>
+  <tr>
+    <td align="center" width="120"><a href="https://temporal.io"><img src="https://cdn.simpleicons.org/temporal" alt="Temporal" height="48"></a><br>Temporal</td>
+    <td align="center" width="120"><a href="https://go.dev"><img src="https://cdn.simpleicons.org/go" alt="Go" height="48"></a><br>Go</td>
+    <td align="center" width="120"><a href="https://react.dev"><img src="https://cdn.simpleicons.org/react" alt="React" height="48"></a><br>React</td>
   </tr>
 </table>
 

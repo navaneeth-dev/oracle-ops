@@ -46,6 +46,7 @@ spec:
       secrets:
         - authentik-blueprint-silo
         - authentik-blueprint-bookings
+        - authentik-blueprint-bookings-dev
 
     server:
       route:
