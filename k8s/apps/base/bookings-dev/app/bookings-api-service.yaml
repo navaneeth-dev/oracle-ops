@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookings-api
+  namespace: bookings-dev
+spec:
+  selector:
+    app.kubernetes.io/name: bookings-api
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

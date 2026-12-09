@@ -1,0 +1,142 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: bookings-temporal
+  namespace: bookings-dev
+spec:
+  interval: 1h
+  timeout: 15m
+  chart:
+    spec:
+      chart: temporal
+      version: 1.9.0
+      sourceRef:
+        kind: HelmRepository
+        name: temporal
+        namespace: flux-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    fullnameOverride: bookings-temporal
+    server:
+      replicaCount: 1
+      image:
+        repository: temporalio/server
+        tag: 1.32.3@sha256:58396de462cc6bba5fc9590412ca1a1e7a112f2a1ae048b1db93b0ca5d8aa3a3
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+        limits:
+          memory: 512Mi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      config:
+        persistence:
+          numHistoryShards: 64
+          datastores:
+            default:
+              sql:
+                pluginName: postgres12
+                databaseName: temporal
+                connectAddr: bookings-db-rw:5432
+                connectProtocol: tcp
+                user: temporal
+                existingSecret: temporal-db
+                secretKey: password
+                createDatabase: false
+                manageSchema: true
+                maxConns: 5
+                maxIdleConns: 2
+            visibility:
+              sql:
+                pluginName: postgres12
+                databaseName: temporal_visibility
+                connectAddr: bookings-db-rw:5432
+                connectProtocol: tcp
+                user: temporal_visibility
+                existingSecret: temporal-visibility-db
+                secretKey: password
+                createDatabase: false
+                manageSchema: true
+                maxConns: 5
+                maxIdleConns: 2
+        namespaces:
+          create: true
+          useHelmHooks: false
+          namespace:
+            - name: default
+              retention: 3d
+      frontend:
+        containerSecurityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+      history:
+        containerSecurityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+      matching:
+        containerSecurityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+      worker:
+        containerSecurityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+    admintools:
+      enabled: false
+      image:
+        repository: temporalio/admin-tools
+        tag: 1.32.3@sha256:3543f8b37ea077e2a220e56644ddb87024ad1b4311d217de57faed0b49ef40d5
+    web:
+      enabled: false
+    schema:
+      useHelmHooks: false
+      backoffLimit: 10
+      activeDeadlineSeconds: 600
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          memory: 256Mi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: &id001
+          type: RuntimeDefault
+      containerSecurityContext:
+        allowPrivilegeEscalation: false
+        capabilities: &id002
+          drop:
+            - ALL
+    test:
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          memory: 128Mi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: *id001
+      containerSecurityContext:
+        allowPrivilegeEscalation: false
+        capabilities: *id002

@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: bookings-web
+  namespace: bookings-dev
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bookings-web
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: envoy-gateway-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: envoy
+              gateway.envoyproxy.io/owning-gateway-name: reverse-proxy
+      ports:
+        - port: 8080
+          protocol: TCP

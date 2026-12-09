@@ -1,0 +1,11 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: temporal-visibility
+  namespace: bookings-dev
+spec:
+  name: temporal_visibility
+  owner: temporal_visibility
+  cluster:
+    name: bookings-db
+  databaseReclaimPolicy: retain

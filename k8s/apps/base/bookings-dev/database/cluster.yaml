@@ -1,0 +1,37 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: bookings-db
+  namespace: bookings-dev
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  instances: 1
+  enablePDB: false
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.7@sha256:dab846a58e8ca3c8872584ab2225ee93fb9e659a87c52e163fefae9275b46f51
+  bootstrap:
+    initdb:
+      database: bookings
+      owner: bookings
+      secret:
+        name: bookings-db
+  managed:
+    roles:
+      - name: temporal
+        login: true
+        passwordSecret:
+          name: temporal-db
+      - name: temporal_visibility
+        login: true
+        passwordSecret:
+          name: temporal-visibility-db
+  resources:
+    requests:
+      cpu: 100m
+      memory: 1Gi
+    limits:
+      memory: 1Gi
+  storage:
+    size: 10Gi
+  monitoring:
+    enablePodMonitor: true
