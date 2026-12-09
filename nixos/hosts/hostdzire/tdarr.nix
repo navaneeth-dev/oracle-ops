@@ -1,6 +1,6 @@
 # Tdarr server + one node: adds a boosted stereo track to every movie and TV
 # file in place (see docs/operations/tdarr/README.md for the flow).
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 let
   env = {
     TZ = "Asia/Kolkata";
@@ -20,6 +20,39 @@ let
 in
 {
   virtualisation.oci-containers.backend = "podman";
+  sops.secrets.tdarr-instatus-heartbeat = {
+    sopsFile = ./tdarr-monitor.sops.yaml;
+    key = "heartbeat";
+  };
+
+  systemd.services.tdarr-instatus-heartbeat = {
+    description = "Report Tdarr health to Instatus";
+    after = [ "podman-tdarr.service" "podman-tdarr-node.service" ];
+    path = [ pkgs.curl pkgs.jq pkgs.systemd ];
+    serviceConfig = {
+      Type = "oneshot";
+      DynamicUser = true;
+      LoadCredential = "heartbeat:${config.sops.secrets.tdarr-instatus-heartbeat.path}";
+    };
+    script = ''
+      set -o pipefail
+      systemctl is-active --quiet podman-tdarr.service podman-tdarr-node.service
+      curl --fail --silent --show-error --max-time 10 http://127.0.0.1:8265/api/v2/status \
+        | jq --exit-status '.status == "good"' > /dev/null
+      curl --fail --silent --show-error --max-time 10 \
+        --config "$CREDENTIALS_DIRECTORY/heartbeat" --output /dev/null
+    '';
+  };
+
+  systemd.timers.tdarr-instatus-heartbeat = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "2min";
+      OnUnitActiveSec = "1min";
+      AccuracySec = "5s";
+    };
+  };
+
   virtualisation.oci-containers.containers = {
     # Host networking: the UI (8265) is reachable only through the firewall's
     # tailscale0 rule, and the node reaches the server (8266) on loopback.
