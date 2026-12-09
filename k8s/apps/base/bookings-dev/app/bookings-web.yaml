@@ -23,7 +23,7 @@ spec:
         fsGroup: 101
       containers:
         - name: bookings-web
-          image: ghcr.io/navaneeth-dev/movie-booking-web:sha-5891721dee18ba221bde691cc2d466f60bd7d43c
+          image: ghcr.io/navaneeth-dev/movie-booking-web:sha-5891721dee18ba221bde691cc2d466f60bd7d43c@sha256:bafc2844a0beae2633d74c25cea7988b6045a0c0df26363cd4c1f548f4ff44bc
           ports:
             - name: http
               containerPort: 8080

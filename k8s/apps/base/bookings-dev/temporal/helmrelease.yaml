@@ -119,11 +119,11 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
-        seccompProfile:
+        seccompProfile: &id001
           type: RuntimeDefault
       containerSecurityContext:
         allowPrivilegeEscalation: false
-        capabilities:
+        capabilities: &id002
           drop:
             - ALL
     test:
@@ -133,3 +133,10 @@ spec:
           memory: 128Mi
         limits:
           memory: 128Mi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: *id001
+      containerSecurityContext:
+        allowPrivilegeEscalation: false
+        capabilities: *id002
