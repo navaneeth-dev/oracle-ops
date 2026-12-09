@@ -25,7 +25,7 @@ in
     # tailscale0 rule, and the node reaches the server (8266) on loopback.
     # Image digests pin the linux/amd64 manifests.
     tdarr = {
-      image = "ghcr.io/haveagitgat/tdarr:3.11.00@sha256:c6af95b1f9392d0590fbc7a0ff97f6c208ca1f3e5cc770d0c6fec5785c23caf9";
+      image = "ghcr.io/haveagitgat/tdarr:3.12.00@sha256:335e6744d751a96633732fc45aa3e16b895d25ba20525b7179866c4b697203ff";
       environment = env // {
         serverIP = "0.0.0.0";
         serverPort = "8266";
@@ -37,7 +37,7 @@ in
       extraOptions = [ "--network=host" "--memory=768m" "--memory-swap=768m" ];
     };
     tdarr-node = {
-      image = "ghcr.io/haveagitgat/tdarr_node:3.11.00@sha256:02fc2fc17c29165297111604de3a5c362d831f7f63061f65e9052eec1dbdf66d";
+      image = "ghcr.io/haveagitgat/tdarr_node:3.12.00@sha256:9cde746e9aa98cbfeff0cf99d8b575ccb7c182bac89cdafa864e14e753186c23";
       dependsOn = [ "tdarr" ];
       environment = env // {
         nodeName = "hostdzire";
