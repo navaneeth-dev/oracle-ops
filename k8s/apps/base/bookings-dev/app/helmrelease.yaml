@@ -1,0 +1,256 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: bookings
+  namespace: bookings-dev
+spec:
+  interval: 1h
+  timeout: 10m
+  dependsOn:
+    - name: bookings-temporal
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  values:
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 45
+      imagePullSecrets:
+        - name: bookings-ghcr
+    controllers:
+      api:
+        forceRename: bookings-api
+        type: deployment
+        replicas: 1
+        strategy: RollingUpdate
+        containers:
+          app:
+            resources:
+              requests:
+                cpu: 50m
+                memory: 128Mi
+              limits:
+                memory: 128Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            args:
+              - api
+            envFrom:
+              - configMapRef:
+                  name: bookings-config
+              - secretRef:
+                  name: bookings-app
+            image:
+              repository: ghcr.io/navaneeth-dev/movie-booking-backend
+              tag: sha-5891721dee18ba221bde691cc2d466f60bd7d43c@sha256:9cb8e980afaa91c70107a5c9ac8bd70d17b30d695c9ed3665ba104370cdfb5f5
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 8080
+                  periodSeconds: 15
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: 8080
+                  periodSeconds: 5
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 8080
+                  periodSeconds: 5
+                  failureThreshold: 60
+      worker:
+        forceRename: bookings-worker
+        type: deployment
+        replicas: 1
+        strategy: RollingUpdate
+        containers:
+          app:
+            resources:
+              requests:
+                cpu: 50m
+                memory: 256Mi
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            args:
+              - worker
+            envFrom:
+              - configMapRef:
+                  name: bookings-config
+              - secretRef:
+                  name: bookings-app
+            image:
+              repository: ghcr.io/navaneeth-dev/movie-booking-backend
+              tag: sha-5891721dee18ba221bde691cc2d466f60bd7d43c@sha256:9cb8e980afaa91c70107a5c9ac8bd70d17b30d695c9ed3665ba104370cdfb5f5
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 8080
+                  periodSeconds: 15
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: 8080
+                  periodSeconds: 5
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 8080
+                  periodSeconds: 5
+                  failureThreshold: 60
+      web:
+        forceRename: bookings-web
+        type: deployment
+        replicas: 1
+        strategy: RollingUpdate
+        containers:
+          app:
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                memory: 64Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            image:
+              repository: ghcr.io/navaneeth-dev/movie-booking-web
+              tag: sha-5891721dee18ba221bde691cc2d466f60bd7d43c@sha256:bafc2844a0beae2633d74c25cea7988b6045a0c0df26363cd4c1f548f4ff44bc
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 8080
+                  periodSeconds: 15
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 8080
+                  periodSeconds: 5
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 8080
+                  periodSeconds: 5
+                  failureThreshold: 60
+        pod:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 101
+            runAsGroup: 101
+            seccompProfile:
+              type: RuntimeDefault
+            fsGroup: 101
+      migrate:
+        forceRename: bookings-migrate
+        type: job
+        annotations:
+          helm.sh/hook: pre-install,pre-upgrade
+          helm.sh/hook-weight: '-10'
+          helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+        job:
+          backoffLimit: 3
+          activeDeadlineSeconds: 300
+        pod:
+          restartPolicy: Never
+        containers:
+          app:
+            args:
+              - migrate
+            envFrom:
+              - secretRef:
+                  name: bookings-app
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                memory: 128Mi
+            image:
+              repository: ghcr.io/navaneeth-dev/movie-booking-backend
+              tag: sha-5891721dee18ba221bde691cc2d466f60bd7d43c@sha256:9cb8e980afaa91c70107a5c9ac8bd70d17b30d695c9ed3665ba104370cdfb5f5
+        serviceAccount:
+          name: default
+    service:
+      api:
+        forceRename: bookings-api
+        controller: api
+        ports:
+          http:
+            port: 8080
+      web:
+        forceRename: bookings-web
+        controller: web
+        ports:
+          http:
+            port: 8080
+    persistence:
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          web:
+            app:
+              - path: /tmp

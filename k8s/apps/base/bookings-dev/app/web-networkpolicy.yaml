@@ -6,7 +6,8 @@ metadata:
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: bookings-web
+      app.kubernetes.io/instance: bookings
+      app.kubernetes.io/controller: web
   policyTypes:
     - Ingress
   ingress:
