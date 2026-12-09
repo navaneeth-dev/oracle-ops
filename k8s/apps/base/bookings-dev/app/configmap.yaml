@@ -8,9 +8,13 @@ data:
   TEMPORAL_ADDRESS: bookings-temporal-frontend:7233
   TEMPORAL_NAMESPACE: default
   TEMPORAL_TASK_QUEUE: bookings-dev
-  BOOKINGS_DATA_MODE: fixture
+  BOOKINGS_DATA_MODE: live
   OWNER_EMAIL: me@rizexor.com
   DEV_AUTH: 'false'
   PUBLIC_URL: https://bookings-dev.oci.fossindia.ovh
   OIDC_ISSUER: https://authentik.oci.fossindia.ovh/application/o/bookings-dev/
   OIDC_REDIRECT_URL: https://bookings-dev.oci.fossindia.ovh/auth/callback
+  BOOKMYSHOW_RELAY_URL: https://bms-relay.fossindia.ovh/bookmyshow/read
+  NOTIFICATION_MODE: smtp
+  AWS_REGION: ap-south-1
+  SES_FROM: notifications@fossindia.ovh

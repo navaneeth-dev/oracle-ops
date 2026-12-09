@@ -58,6 +58,10 @@ spec:
                   name: bookings-config
               - secretRef:
                   name: bookings-app
+              - secretRef:
+                  name: bookings-provider
+              - secretRef:
+                  name: bookings-notifications
             image:
               repository: ghcr.io/navaneeth-dev/movie-booking-backend
               tag: sha-722a12040530a1e72f8730bc94c4e4e75734ec3d@sha256:99e6dc19c23927eece139eec6f66bafea6ee5caa34b4ba17d82d4f09147467ba
@@ -113,6 +117,10 @@ spec:
                   name: bookings-config
               - secretRef:
                   name: bookings-app
+              - secretRef:
+                  name: bookings-provider
+              - secretRef:
+                  name: bookings-notifications
             image:
               repository: ghcr.io/navaneeth-dev/movie-booking-backend
               tag: sha-722a12040530a1e72f8730bc94c4e4e75734ec3d@sha256:99e6dc19c23927eece139eec6f66bafea6ee5caa34b4ba17d82d4f09147467ba
