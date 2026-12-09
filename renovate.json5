@@ -47,6 +47,20 @@
   ],
   packageRules: [
     {
+      description: 'Keep Ente on PostgreSQL 15 until its data is migrated',
+      matchDatasources: ['docker'],
+      matchPackageNames: ['docker.io/library/postgres'],
+      matchFileNames: ['nixos/hosts/hostdzire/ente.nix'],
+      allowedVersions: '/^15([.-]|$)/',
+    },
+    {
+      description: 'Keep Immich on PostgreSQL 14 until its data is migrated',
+      matchDatasources: ['docker'],
+      matchPackageNames: ['ghcr.io/immich-app/postgres'],
+      matchFileNames: ['nixos/hosts/hostdzire/immich.nix'],
+      allowedVersions: '/^14([.-]|$)/',
+    },
+    {
       description: 'Update Tdarr server and node together for manual review',
       groupName: 'tdarr',
       matchDatasources: [
