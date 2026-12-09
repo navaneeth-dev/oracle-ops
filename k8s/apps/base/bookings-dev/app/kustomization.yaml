@@ -1,11 +1,19 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - bookings-api-service.yaml
-  - bookings-api.yaml
-  - bookings-web-service.yaml
-  - bookings-web.yaml
-  - bookings-worker.yaml
+  - app-secret.yaml
+  - bookings-secret.yaml
+  - cluster.yaml
   - configmap.yaml
+  - ghcr-secret.yaml
+  - helmrelease.yaml
   - httproute.yaml
+  - namespace.yaml
+  - networkpolicy.yaml
+  - temporal-database.yaml
+  - temporal-secret.yaml
+  - temporal-visibility-database.yaml
+  - temporal-visibility-secret.yaml
+  - temporal.yaml
   - vmprobe.yaml
+  - web-networkpolicy.yaml
