@@ -41,10 +41,10 @@ spec:
           app:
             resources:
               requests:
-                cpu: 50m
-                memory: 128Mi
+                cpu: 100m
+                memory: 384Mi
               limits:
-                memory: 128Mi
+                memory: 384Mi
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -52,78 +52,17 @@ spec:
                 drop:
                   - ALL
             args:
-              - api
+              - serve
             envFrom:
               - configMapRef:
                   name: bookings-config
               - secretRef:
                   name: bookings-app
               - secretRef:
-                  name: bookings-provider
-              - secretRef:
                   name: bookings-notifications
             image:
               repository: ghcr.io/navaneeth-dev/movie-booking-backend
-              tag: sha-056b7e42e39be8bf2e1f854ef56b9aad31d8eac7@sha256:4f07a82a2731687f46cd1e6295258c880c00f4f5ac027d06424c457ccb64c3ff
-            probes:
-              liveness:
-                enabled: true
-                custom: true
-                spec:
-                  httpGet:
-                    path: /healthz
-                    port: 8080
-                  periodSeconds: 15
-              readiness:
-                enabled: true
-                custom: true
-                spec:
-                  httpGet:
-                    path: /readyz
-                    port: 8080
-                  periodSeconds: 5
-              startup:
-                enabled: true
-                custom: true
-                spec:
-                  httpGet:
-                    path: /healthz
-                    port: 8080
-                  periodSeconds: 5
-                  failureThreshold: 60
-      worker:
-        forceRename: bookings-worker
-        type: deployment
-        replicas: 1
-        strategy: RollingUpdate
-        containers:
-          app:
-            resources:
-              requests:
-                cpu: 50m
-                memory: 256Mi
-              limits:
-                memory: 256Mi
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities:
-                drop:
-                  - ALL
-            args:
-              - worker
-            envFrom:
-              - configMapRef:
-                  name: bookings-config
-              - secretRef:
-                  name: bookings-app
-              - secretRef:
-                  name: bookings-provider
-              - secretRef:
-                  name: bookings-notifications
-            image:
-              repository: ghcr.io/navaneeth-dev/movie-booking-backend
-              tag: sha-056b7e42e39be8bf2e1f854ef56b9aad31d8eac7@sha256:4f07a82a2731687f46cd1e6295258c880c00f4f5ac027d06424c457ccb64c3ff
+              tag: sha-8c39a6166bb3050035b1d43cac4bdaf00af17082@sha256:b47760378b22659c62a287da4ae995674a862ea899fe5bffcc55e402714662a7
             probes:
               liveness:
                 enabled: true
@@ -171,7 +110,7 @@ spec:
                   - ALL
             image:
               repository: ghcr.io/navaneeth-dev/movie-booking-web
-              tag: sha-056b7e42e39be8bf2e1f854ef56b9aad31d8eac7@sha256:724140eab2566f4e84f8a6024c1e20bc94d01172b79e4aa83d6ae20528c5c8d2
+              tag: sha-8c39a6166bb3050035b1d43cac4bdaf00af17082@sha256:8c9a65700271953100ea45cb18229b06268c8af6c2b1ee3ad5d94a5bbdbb577e
             probes:
               liveness:
                 enabled: true
@@ -239,7 +178,7 @@ spec:
                 memory: 128Mi
             image:
               repository: ghcr.io/navaneeth-dev/movie-booking-backend
-              tag: sha-056b7e42e39be8bf2e1f854ef56b9aad31d8eac7@sha256:4f07a82a2731687f46cd1e6295258c880c00f4f5ac027d06424c457ccb64c3ff
+              tag: sha-8c39a6166bb3050035b1d43cac4bdaf00af17082@sha256:b47760378b22659c62a287da4ae995674a862ea899fe5bffcc55e402714662a7
         serviceAccount:
           name: default
     service:

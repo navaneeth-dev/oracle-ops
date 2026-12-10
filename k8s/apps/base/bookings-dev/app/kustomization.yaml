@@ -17,5 +17,4 @@ resources:
   - temporal.yaml
   - vmprobe.yaml
   - web-networkpolicy.yaml
-  - secret-provider.yaml
   - secret-notifications.yaml
