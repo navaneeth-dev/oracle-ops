@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookings-web
+  labels:
+    app.kubernetes.io/controller: web
+    app.kubernetes.io/instance: bookings
+    app.kubernetes.io/name: bookings
+  namespace: bookings-dev
+spec:
+  revisionHistoryLimit: 3
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app.kubernetes.io/controller: web
+      app.kubernetes.io/instance: bookings
+      app.kubernetes.io/name: bookings
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/controller: web
+        app.kubernetes.io/instance: bookings
+        app.kubernetes.io/name: bookings
+    spec:
+      enableServiceLinks: false
+      serviceAccountName: bookings
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 101
+        runAsGroup: 101
+        runAsNonRoot: true
+        runAsUser: 101
+        seccompProfile:
+          type: RuntimeDefault
+      dnsPolicy: ClusterFirst
+      imagePullSecrets:
+        - name: bookings-ghcr
+      terminationGracePeriodSeconds: 45
+      containers:
+        - image: ghcr.io/navaneeth-dev/movie-booking-web:sha-8c39a6166bb3050035b1d43cac4bdaf00af17082@sha256:8c9a65700271953100ea45cb18229b06268c8af6c2b1ee3ad5d94a5bbdbb577e
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 15
+          name: app
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 5
+          resources:
+            limits:
+              memory: 64Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 60
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 5
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+      volumes:
+        - emptyDir: {}
+          name: tmp

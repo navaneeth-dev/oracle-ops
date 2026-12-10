@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookings-api
+  labels:
+    app.kubernetes.io/controller: api
+    app.kubernetes.io/instance: bookings
+    app.kubernetes.io/name: bookings
+  namespace: bookings-dev
+spec:
+  revisionHistoryLimit: 3
+  replicas: 1
+  # Keep the old backend available while init migrates the surge pod.
+  # No planned downtime; migrations must support the running backend.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/controller: api
+      app.kubernetes.io/instance: bookings
+      app.kubernetes.io/name: bookings
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/controller: api
+        app.kubernetes.io/instance: bookings
+        app.kubernetes.io/name: bookings
+    spec:
+      enableServiceLinks: false
+      serviceAccountName: bookings
+      automountServiceAccountToken: false
+      securityContext:
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      dnsPolicy: ClusterFirst
+      imagePullSecrets:
+        - name: bookings-ghcr
+      terminationGracePeriodSeconds: 45
+      initContainers:
+        - args:
+            - migrate
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: DATABASE_URL
+                  name: bookings-app
+          image: ghcr.io/navaneeth-dev/movie-booking-backend:sha-8c39a6166bb3050035b1d43cac4bdaf00af17082@sha256:b47760378b22659c62a287da4ae995674a862ea899fe5bffcc55e402714662a7
+          name: migrate
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+      containers:
+        - args:
+            - serve
+          envFrom:
+            - configMapRef:
+                name: bookings-config
+            - secretRef:
+                name: bookings-app
+            - secretRef:
+                name: bookings-notifications
+          image: ghcr.io/navaneeth-dev/movie-booking-backend:sha-8c39a6166bb3050035b1d43cac4bdaf00af17082@sha256:b47760378b22659c62a287da4ae995674a862ea899fe5bffcc55e402714662a7
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 15
+          name: app
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            periodSeconds: 5
+          resources:
+            limits:
+              memory: 384Mi
+            requests:
+              cpu: 100m
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 60
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 5

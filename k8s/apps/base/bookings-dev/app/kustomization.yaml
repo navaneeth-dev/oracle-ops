@@ -6,7 +6,6 @@ resources:
   - cluster.yaml
   - configmap.yaml
   - ghcr-secret.yaml
-  - helmrelease.yaml
   - httproute.yaml
   - namespace.yaml
   - networkpolicy.yaml

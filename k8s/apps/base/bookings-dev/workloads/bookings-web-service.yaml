@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookings-web
+  labels:
+    app.kubernetes.io/instance: bookings
+    app.kubernetes.io/name: bookings
+    app.kubernetes.io/service: bookings-web
+  namespace: bookings-dev
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: 8080
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/controller: web
+    app.kubernetes.io/instance: bookings
+    app.kubernetes.io/name: bookings
