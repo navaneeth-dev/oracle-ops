@@ -37,6 +37,36 @@ spec:
         type: deployment
         replicas: 1
         strategy: RollingUpdate
+        # Keep the old backend available while init migrates the surge pod.
+        # No planned downtime; migrations must support the running backend.
+        rollingUpdate:
+          maxUnavailable: 0
+          maxSurge: 1
+        initContainers:
+          migrate:
+            args:
+              - migrate
+            env:
+              DATABASE_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: bookings-app
+                    key: DATABASE_URL
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                memory: 128Mi
+            image:
+              repository: ghcr.io/navaneeth-dev/movie-booking-backend
+              tag: sha-8c39a6166bb3050035b1d43cac4bdaf00af17082@sha256:b47760378b22659c62a287da4ae995674a862ea899fe5bffcc55e402714662a7
         containers:
           app:
             resources:
@@ -145,42 +175,6 @@ spec:
             seccompProfile:
               type: RuntimeDefault
             fsGroup: 101
-      migrate:
-        forceRename: bookings-migrate
-        type: job
-        annotations:
-          helm.sh/hook: pre-install,pre-upgrade
-          helm.sh/hook-weight: '-10'
-          helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
-        job:
-          backoffLimit: 3
-          activeDeadlineSeconds: 300
-        pod:
-          restartPolicy: Never
-        containers:
-          app:
-            args:
-              - migrate
-            envFrom:
-              - secretRef:
-                  name: bookings-app
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities:
-                drop:
-                  - ALL
-            resources:
-              requests:
-                cpu: 100m
-                memory: 128Mi
-              limits:
-                memory: 128Mi
-            image:
-              repository: ghcr.io/navaneeth-dev/movie-booking-backend
-              tag: sha-8c39a6166bb3050035b1d43cac4bdaf00af17082@sha256:b47760378b22659c62a287da4ae995674a862ea899fe5bffcc55e402714662a7
-        serviceAccount:
-          name: default
     service:
       api:
         forceRename: bookings-api
