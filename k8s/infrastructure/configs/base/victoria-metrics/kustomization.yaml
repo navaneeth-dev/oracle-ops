@@ -6,3 +6,4 @@ resources:
   - vmrule-restic.yaml
   - vmstaticscrape-hostdzire.yaml
   - grafanadatasource-victoria-logs.yaml
+  - grafanadatasource-victoria-traces.yaml

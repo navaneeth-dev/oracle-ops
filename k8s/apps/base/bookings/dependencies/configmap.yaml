@@ -17,3 +17,6 @@ data:
   NOTIFICATION_MODE: smtp
   AWS_REGION: ap-south-1
   SES_FROM: notifications@fossindia.ovh
+  OTEL_SERVICE_NAME: bookings-dev
+  OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=dev
+  OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://victoria-traces-server.observability.svc.cluster.local:10428/insert/opentelemetry/v1/traces
