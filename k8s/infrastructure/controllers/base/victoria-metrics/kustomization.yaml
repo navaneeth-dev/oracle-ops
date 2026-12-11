@@ -3,7 +3,9 @@ kind: Kustomization
 resources:
   - ocirepository.yaml
   - victoria-logs-ocirepository.yaml
+  - victoria-traces-ocirepository.yaml
   - helmrelease.yaml
   - blackbox-ocirepository.yaml
   - blackbox-helmrelease.yaml
   - victoria-logs-helmrelease.yaml
+  - victoria-traces-helmrelease.yaml
