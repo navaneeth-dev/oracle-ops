@@ -20,3 +20,4 @@ data:
   OTEL_SERVICE_NAME: bookings-dev
   OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=dev
   OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: http://vmsingle-stack.observability.svc.cluster.local:8428/opentelemetry/v1/metrics
+  OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://victoria-traces-server.observability.svc.cluster.local:10428/insert/opentelemetry/v1/traces
