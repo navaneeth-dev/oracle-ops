@@ -34,3 +34,21 @@ spec:
     name: flux-system
   timeout: 10m
   wait: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: bookings-image-update
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: bookings-dev
+  interval: 10m
+  path: ./k8s/apps/base/bookings/image-update
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  timeout: 5m
+  # An empty release policy must not block workload reconciliation.
+  wait: false
