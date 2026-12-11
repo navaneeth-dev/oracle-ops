@@ -5,7 +5,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
-  path: ./k8s/apps/base/bookings-dev/app
+  path: ./k8s/apps/base/bookings/app
   prune: true
   sourceRef:
     kind: GitRepository
@@ -27,7 +27,7 @@ spec:
   dependsOn:
     - name: bookings-dev
   interval: 10m
-  path: ./k8s/apps/base/bookings-dev/workloads
+  path: ./k8s/apps/base/bookings/workloads
   prune: true
   sourceRef:
     kind: GitRepository

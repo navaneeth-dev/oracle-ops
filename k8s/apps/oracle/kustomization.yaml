@@ -4,4 +4,4 @@ resources:
   - ../base/arr-stack
   - ../base/librespeed
   - ../base/homepage
-  - ../base/bookings-dev
+  - ../base/bookings
