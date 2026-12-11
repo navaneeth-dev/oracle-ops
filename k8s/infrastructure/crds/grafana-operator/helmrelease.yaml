@@ -31,5 +31,9 @@ spec:
   maxHistory: 3
   timeout: 5m
   values:
+    # v5.26.0 replaces Grafana pods when status.version is cleared on API errors.
+    # Remove after a release includes https://github.com/grafana/grafana-operator/pull/3064.
+    image:
+      tag: v5.25.0
     crds:
       immutable: false
