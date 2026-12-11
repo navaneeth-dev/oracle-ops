@@ -15,3 +15,6 @@ configMapGenerator:
   - name: grafana-dashboard-service-red
     files:
       - service-red.json
+  - name: grafana-dashboard-bookings
+    files:
+      - bookings.json
