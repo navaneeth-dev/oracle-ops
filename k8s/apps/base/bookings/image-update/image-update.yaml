@@ -1,0 +1,79 @@
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: bookings-web
+  namespace: bookings-dev
+spec:
+  image: ghcr.io/navaneeth-dev/movie-booking-web
+  interval: 24h
+  secretRef:
+    name: bookings-ghcr
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: bookings-backend
+  namespace: bookings-dev
+spec:
+  image: ghcr.io/navaneeth-dev/movie-booking-backend
+  interval: 24h
+  secretRef:
+    name: bookings-ghcr
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: bookings-web
+  namespace: bookings-dev
+spec:
+  imageRepositoryRef:
+    name: bookings-web
+  digestReflectionPolicy: IfNotPresent
+  policy:
+    semver:
+      range: '>=0.0.0'
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: bookings-backend
+  namespace: bookings-dev
+spec:
+  imageRepositoryRef:
+    name: bookings-backend
+  digestReflectionPolicy: IfNotPresent
+  policy:
+    semver:
+      range: '>=0.0.0'
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: bookings
+  namespace: bookings-dev
+spec:
+  # ImagePolicy changes trigger updates without waiting for this fallback.
+  interval: 24h
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: fluxcdbot
+        email: fluxcdbot@users.noreply.github.com
+      messageTemplate: |
+        chore(bookings): update container images
+
+        {{ range .Changed.Changes -}}
+        - {{ .OldValue }} -> {{ .NewValue }}
+        {{ end -}}
+    push:
+      branch: main
+  update:
+    path: ./k8s/apps/base/bookings/app
+    strategy: Setters

@@ -1,0 +1,21 @@
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Receiver
+metadata:
+  name: bookings-images
+  namespace: flux-system
+spec:
+  type: github
+  events:
+    - ping
+    - package
+  secretRef:
+    name: webhook-token
+  resources:
+    - apiVersion: image.toolkit.fluxcd.io/v1
+      kind: ImageRepository
+      name: bookings-web
+      namespace: bookings-dev
+    - apiVersion: image.toolkit.fluxcd.io/v1
+      kind: ImageRepository
+      name: bookings-backend
+      namespace: bookings-dev
