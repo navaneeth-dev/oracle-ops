@@ -26,3 +26,16 @@ spec:
   configMapRef:
     name: grafana-dashboard-service-red
     key: service-red.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: bookings
+spec:
+  instanceSelector:
+    matchLabels:
+      dashboards: "grafana"
+  folder: Overview
+  configMapRef:
+    name: grafana-dashboard-bookings
+    key: bookings.json
