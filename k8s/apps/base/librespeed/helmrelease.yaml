@@ -31,7 +31,7 @@ spec:
           app:
             image:
               repository: ghcr.io/librespeed/speedtest
-              tag: latest@sha256:5e61bef84928ee19d381e70687d268b0a186ff6f86c0bd83aa4133d7f9554bc0
+              tag: latest@sha256:d6a8181e5669eb66b307b953c36cfceae300fff3a5ca25911fb57a005ace51b8
             env:
               MODE: standalone
               # Keep the image's Listen 80; the entrypoint can only rewrite
