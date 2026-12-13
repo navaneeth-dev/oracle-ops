@@ -105,3 +105,9 @@ spec:
               path: /healthz
               port: 8080
             periodSeconds: 5
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+      volumes:
+        - emptyDir: {}
+          name: tmp
