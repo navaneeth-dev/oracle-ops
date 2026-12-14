@@ -67,7 +67,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by(http_request_method, http_route)(rate(http_server_request_duration_seconds_count{service_name=\"$service\"}[$__rate_interval]))",
+          "expr": "sum by(http_request_method, http_route)(rate(http_server_request_duration_seconds_count{service_name=~\"${service:regex}\"}[$__rate_interval]))",
           "instant": false,
           "legendFormat": "{{http_request_method}} {{http_route}}",
           "range": true,
@@ -128,7 +128,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by(http_route, http_response_status_code)(rate(http_server_request_duration_seconds_count{service_name=\"$service\",http_response_status_code=~\"[45]..\"}[$__rate_interval]))",
+          "expr": "sum by(http_route, http_response_status_code)(rate(http_server_request_duration_seconds_count{service_name=~\"${service:regex}\",http_response_status_code=~\"[45]..\"}[$__rate_interval]))",
           "instant": false,
           "legendFormat": "{{http_route}} ({{http_response_status_code}})",
           "range": true,
@@ -189,7 +189,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.5, sum by(http_route, le)(rate(http_server_request_duration_seconds_bucket{service_name=\"$service\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.5, sum by(http_route, le)(rate(http_server_request_duration_seconds_bucket{service_name=~\"${service:regex}\"}[$__rate_interval])))",
           "instant": false,
           "legendFormat": "{{http_route}} p50",
           "range": true,
@@ -200,7 +200,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.95, sum by(http_route, le)(rate(http_server_request_duration_seconds_bucket{service_name=\"$service\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by(http_route, le)(rate(http_server_request_duration_seconds_bucket{service_name=~\"${service:regex}\"}[$__rate_interval])))",
           "instant": false,
           "legendFormat": "{{http_route}} p95",
           "range": true,
@@ -274,7 +274,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by(workflow_type)(rate(temporal_workflow_completed_total{service_name=\"$service\"}[$__rate_interval]))",
+          "expr": "sum by(workflow_type)(rate(temporal_workflow_completed_total{service_name=~\"${service:regex}\"}[$__rate_interval]))",
           "instant": false,
           "legendFormat": "{{workflow_type}} completed",
           "range": true,
@@ -285,7 +285,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by(workflow_type)(rate(temporal_workflow_failed_total{service_name=\"$service\"}[$__rate_interval]))",
+          "expr": "sum by(workflow_type)(rate(temporal_workflow_failed_total{service_name=~\"${service:regex}\"}[$__rate_interval]))",
           "instant": false,
           "legendFormat": "{{workflow_type}} failed",
           "range": true,
@@ -296,7 +296,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by(workflow_type)(rate(temporal_workflow_canceled_total{service_name=\"$service\"}[$__rate_interval]))",
+          "expr": "sum by(workflow_type)(rate(temporal_workflow_canceled_total{service_name=~\"${service:regex}\"}[$__rate_interval]))",
           "instant": false,
           "legendFormat": "{{workflow_type}} canceled",
           "range": true,
@@ -357,7 +357,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by(activity_type)(rate(temporal_activity_execution_failed_total{service_name=\"$service\"}[$__rate_interval]))",
+          "expr": "sum by(activity_type)(rate(temporal_activity_execution_failed_total{service_name=~\"${service:regex}\"}[$__rate_interval]))",
           "instant": false,
           "legendFormat": "{{activity_type}} failed",
           "range": true,
@@ -368,7 +368,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by(activity_type)(rate(temporal_activity_task_error_total{service_name=\"$service\"}[$__rate_interval]))",
+          "expr": "sum by(activity_type)(rate(temporal_activity_task_error_total{service_name=~\"${service:regex}\"}[$__rate_interval]))",
           "instant": false,
           "legendFormat": "{{activity_type}} task error",
           "range": true,
@@ -429,7 +429,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.95, sum by(activity_type, le)(rate(temporal_activity_execution_latency_seconds_bucket{service_name=\"$service\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by(activity_type, le)(rate(temporal_activity_execution_latency_seconds_bucket{service_name=~\"${service:regex}\"}[$__rate_interval])))",
           "instant": false,
           "legendFormat": "{{activity_type}}",
           "range": true,
@@ -490,7 +490,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.95, sum by(activity_type, le)(rate(temporal_activity_schedule_to_start_latency_seconds_bucket{service_name=\"$service\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by(activity_type, le)(rate(temporal_activity_schedule_to_start_latency_seconds_bucket{service_name=~\"${service:regex}\"}[$__rate_interval])))",
           "instant": false,
           "legendFormat": "{{activity_type}}",
           "range": true,
@@ -551,7 +551,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "temporal_worker_task_slots_used{service_name=\"$service\"}",
+          "expr": "temporal_worker_task_slots_used{service_name=~\"${service:regex}\"}",
           "instant": false,
           "legendFormat": "__auto",
           "range": true,
@@ -562,7 +562,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "temporal_worker_task_slots_available{service_name=\"$service\"}",
+          "expr": "temporal_worker_task_slots_available{service_name=~\"${service:regex}\"}",
           "instant": false,
           "legendFormat": "__auto",
           "range": true,
@@ -623,7 +623,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by(operation, status_code)(rate(temporal_request_failure_total{service_name=\"$service\"}[$__rate_interval]))",
+          "expr": "sum by(operation, status_code)(rate(temporal_request_failure_total{service_name=~\"${service:regex}\"}[$__rate_interval]))",
           "instant": false,
           "legendFormat": "{{operation}} ({{status_code}})",
           "range": true,
@@ -656,34 +656,29 @@
       {
         "current": {
           "selected": true,
-          "text": "bookings-dev",
-          "value": "bookings-dev"
+          "text": "All",
+          "value": "$__all"
         },
         "datasource": {
           "type": "prometheus",
           "uid": "${datasource}"
         },
-        "definition": "label_values(http_server_request_duration_seconds_count, service_name)",
-        "includeAll": false,
+        "definition": "label_values({service_name=~\"bookings.*\",__name__=~\"http_server_.*|temporal_.*\"}, service_name)",
+        "includeAll": true,
         "label": "Service",
         "multi": false,
         "name": "service",
-        "options": [
-          {
-            "selected": true,
-            "text": "bookings-dev",
-            "value": "bookings-dev"
-          }
-        ],
+        "options": [],
         "query": {
           "qryType": 1,
-          "query": "label_values(http_server_request_duration_seconds_count, service_name)",
+          "query": "label_values({service_name=~\"bookings.*\",__name__=~\"http_server_.*|temporal_.*\"}, service_name)",
           "refId": "service"
         },
         "refresh": 2,
         "regex": "",
         "sort": 1,
-        "type": "query"
+        "type": "query",
+        "allValue": "bookings.*"
       }
     ]
   },
