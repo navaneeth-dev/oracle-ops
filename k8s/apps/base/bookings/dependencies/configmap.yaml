@@ -21,3 +21,5 @@ data:
   OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=dev
   OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: http://vmsingle-stack.observability.svc.cluster.local:8428/opentelemetry/v1/metrics
   OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://victoria-traces-server.observability.svc.cluster.local:10428/insert/opentelemetry/v1/traces
+  BOOKMYSHOW_APP_ID: "1.87484743.1796666645613"
+  BOOKMYSHOW_ID: "1.87484743.1796666645613"
