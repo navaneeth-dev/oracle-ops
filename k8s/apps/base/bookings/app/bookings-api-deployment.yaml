@@ -51,7 +51,7 @@ spec:
                 secretKeyRef:
                   key: DATABASE_URL
                   name: bookings-app
-          image: ghcr.io/navaneeth-dev/movie-booking-backend:v2.2.0@sha256:6c95ad0dcec4686891a743d05664baf409f64f333016319331318a9ebdc47242 # {"$imagepolicy": "bookings-dev:bookings-backend"}
+          image: ghcr.io/navaneeth-dev/movie-booking-backend:v2.2.1@sha256:fb6bafacca9e6becce73176c03d05b8d4db4a01180c8a8b12b9c0f0639225c83 # {"$imagepolicy": "bookings-dev:bookings-backend"}
           name: migrate
           resources:
             limits:
@@ -75,7 +75,7 @@ spec:
                 name: bookings-app
             - secretRef:
                 name: bookings-notifications
-          image: ghcr.io/navaneeth-dev/movie-booking-backend:v2.2.0@sha256:6c95ad0dcec4686891a743d05664baf409f64f333016319331318a9ebdc47242 # {"$imagepolicy": "bookings-dev:bookings-backend"}
+          image: ghcr.io/navaneeth-dev/movie-booking-backend:v2.2.1@sha256:fb6bafacca9e6becce73176c03d05b8d4db4a01180c8a8b12b9c0f0639225c83 # {"$imagepolicy": "bookings-dev:bookings-backend"}
           livenessProbe:
             httpGet:
               path: /healthz
