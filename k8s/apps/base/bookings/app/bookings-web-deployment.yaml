@@ -39,7 +39,7 @@ spec:
         - name: bookings-ghcr
       terminationGracePeriodSeconds: 45
       containers:
-        - image: ghcr.io/navaneeth-dev/movie-booking-web:v2.4.0@sha256:8a44a35e86cec2a3e2c4ea82f028d16af138f9b6e451f12b5d4aacdf7e7479a5 # {"$imagepolicy": "bookings-dev:bookings-web"}
+        - image: ghcr.io/navaneeth-dev/movie-booking-web:v2.5.0@sha256:4a2109cdbb374698d486cb3688c113ea3657df20553876f360449e78f5879293 # {"$imagepolicy": "bookings-dev:bookings-web"}
           livenessProbe:
             httpGet:
               path: /
