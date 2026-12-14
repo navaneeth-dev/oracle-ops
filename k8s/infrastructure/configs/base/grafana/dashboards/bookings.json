@@ -1,427 +1,833 @@
 {
-  "description": "OpenTelemetry HTTP API and Temporal workflow/activity metrics for Bookings.",
+  "description": "Bookings API request rate, HTTP errors, response time and Temporal worker performance. Summary values and endpoint statistics cover the selected time range.",
   "editable": true,
   "graphTooltip": 1,
   "panels": [
     {
-      "collapsed": false,
+      "id": 12,
+      "title": "Request rate",
+      "type": "stat",
       "gridPos": {
-        "h": 1,
-        "w": 24,
         "x": 0,
-        "y": 0
+        "y": 0,
+        "w": 8,
+        "h": 3
       },
-      "id": 1,
-      "panels": [],
-      "title": "HTTP API (per route)",
-      "type": "row"
-    },
-    {
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": null,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\"}[$__range])) / $__range_s",
+          "legendFormat": "Request rate",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
+          "unit": "reqps",
           "color": {
-            "mode": "palette-classic"
+            "mode": "fixed",
+            "fixedColor": "green"
           },
-          "custom": {
-            "axisSoftMin": 0,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "lineWidth": 1,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            }
-          },
-          "unit": "reqps"
+          "decimals": 3,
+          "noValue": "—"
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 1
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 38
+        }
       },
+      "description": "Mean requests per second over the selected time range."
+    },
+    {
+      "id": 13,
+      "title": "Error rate · 5xx",
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 3
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "((sum(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\",http_response_status_code=~\"5..\"}[$__range])) or 0 * sum(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\"}[$__range]))) / (sum(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\"}[$__range])) > 0))",
+          "legendFormat": "Error rate · 5xx",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "0%",
+                  "color": "green",
+                  "index": 0
+                }
+              }
+            }
+          ],
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 38
+        }
+      },
+      "description": "Share of HTTP responses with status 500–599 over the selected time range. Empty when there were no requests."
+    },
+    {
+      "id": 14,
+      "title": "Duration p95",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 3
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (increase(http_server_request_duration_seconds_bucket{service_name=~\"${serviceName:regex}\"}[$__range])))",
+          "legendFormat": "Duration p95",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "yellow"
+          },
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 38
+        }
+      },
+      "description": "95th percentile across requests in the selected time range."
+    },
+    {
+      "id": 15,
+      "title": "",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 8,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\"}[$__rate_interval])) / ($__rate_interval_ms / 1000)",
+          "legendFormat": "Requests",
+          "refId": "A",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "interval": "1m"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "axisSoftMin": 0,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": false
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "title": "",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 8,
+        "y": 3,
+        "w": 8,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "((sum(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\",http_response_status_code=~\"5..\"}[$__rate_interval])) or 0 * sum(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\"}[$__rate_interval]))) / (sum(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\"}[$__rate_interval])) > 0))",
+          "legendFormat": "5xx errors",
+          "refId": "A",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "interval": "1m"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "axisSoftMin": 0,
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": false,
+            "axisSoftMax": 0.01
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx errors"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 17,
+      "title": "",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 16,
+        "y": 3,
+        "w": 8,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le) (increase(http_server_request_duration_seconds_bucket{service_name=~\"${serviceName:regex}\"}[$__rate_interval])))",
+          "legendFormat": "p50",
+          "refId": "A",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "interval": "1m"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (increase(http_server_request_duration_seconds_bucket{service_name=~\"${serviceName:regex}\"}[$__rate_interval])))",
+          "legendFormat": "p95",
+          "refId": "B",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "interval": "1m"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le) (increase(http_server_request_duration_seconds_bucket{service_name=~\"${serviceName:regex}\"}[$__rate_interval])))",
+          "legendFormat": "p99",
+          "refId": "C",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "interval": "1m"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "axisSoftMin": 0,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": false
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p99"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "title": "Endpoints",
+      "type": "table",
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 16,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (endpoint) (label_join(label_replace(sum by (http_request_method, http_route)(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\"}[$__range])) / $__range_s, \"http_route\", \"unmatched\", \"http_route\", \"^$\"), \"endpoint\", \" \", \"http_request_method\", \"http_route\"))",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (endpoint) (label_join(label_replace(((sum by (http_request_method, http_route)(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\",http_response_status_code=~\"5..\"}[$__range])) or 0 * sum by (http_request_method, http_route)(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\"}[$__range]))) / (sum by (http_request_method, http_route)(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\"}[$__range])) > 0)), \"http_route\", \"unmatched\", \"http_route\", \"^$\"), \"endpoint\", \" \", \"http_request_method\", \"http_route\"))",
+          "legendFormat": "",
+          "refId": "B",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (endpoint) (label_join(label_replace(histogram_quantile(0.95, sum by (http_request_method, http_route, le) (increase(http_server_request_duration_seconds_bucket{service_name=~\"${serviceName:regex}\"}[$__range]))), \"http_route\", \"unmatched\", \"http_route\", \"^$\"), \"endpoint\", \" \", \"http_request_method\", \"http_route\"))",
+          "legendFormat": "",
+          "refId": "C",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (endpoint) (label_join(label_replace(sum by (http_request_method, http_route)(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\"}[$__range])), \"http_route\", \"unmatched\", \"http_route\", \"^$\"), \"endpoint\", \" \", \"http_request_method\", \"http_route\"))",
+          "legendFormat": "",
+          "refId": "D",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (endpoint) (label_join(label_replace(((sum by (http_request_method, http_route)(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\",http_response_status_code=~\"4..\"}[$__range])) or 0 * sum by (http_request_method, http_route)(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\"}[$__range]))) / (sum by (http_request_method, http_route)(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\"}[$__range])) > 0)), \"http_route\", \"unmatched\", \"http_route\", \"^$\"), \"endpoint\", \" \", \"http_request_method\", \"http_route\"))",
+          "legendFormat": "",
+          "refId": "E",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Route"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 260
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4xx"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests / s"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "fieldMinMax",
+                "value": true
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx errors"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Requests / s",
+            "desc": true
+          }
+        ]
+      },
+      "description": "Total requests, request rate, 4xx and 5xx ratios and p95 latency by method and route for the selected time range. Requests without a route template appear as unmatched.",
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "mode": "outerTabular",
+            "byField": "endpoint"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true
+            },
+            "indexByName": {
+              "endpoint": 0,
+              "Value #D": 1,
+              "Value #A": 2,
+              "Value #E": 3,
+              "Value #B": 4,
+              "Value #C": 5
+            },
+            "renameByName": {
+              "Value #D": "Requests",
+              "Value #E": "4xx",
+              "endpoint": "Route",
+              "Value #A": "Requests / s",
+              "Value #B": "5xx errors",
+              "Value #C": "p95"
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 2,
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
+      "title": "Traffic by endpoint",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 16,
+        "y": 9,
+        "w": 8,
+        "h": 8
       },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by(http_request_method, http_route)(rate(http_server_request_duration_seconds_count{service_name=\"$service\"}[$__rate_interval]))",
-          "instant": false,
-          "legendFormat": "{{http_request_method}} {{http_route}}",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Request rate by method/route",
-      "type": "timeseries"
-    },
-    {
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": null,
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisSoftMin": 0,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "lineWidth": 1,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            }
-          },
-          "unit": "reqps"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 1
-      },
-      "id": 3,
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by(http_route, http_response_status_code)(rate(http_server_request_duration_seconds_count{service_name=\"$service\",http_response_status_code=~\"[45]..\"}[$__rate_interval]))",
+          "expr": "sum by (endpoint) (label_join(label_replace(sum by (http_request_method, http_route)(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\"}[$__rate_interval])) / ($__rate_interval_ms / 1000), \"http_route\", \"unmatched\", \"http_route\", \"^$\"), \"endpoint\", \" \", \"http_request_method\", \"http_route\"))",
+          "legendFormat": "{{endpoint}}",
+          "refId": "A",
           "instant": false,
-          "legendFormat": "{{http_route}} ({{http_response_status_code}})",
           "range": true,
-          "refId": "A"
+          "format": "time_series",
+          "interval": "1m"
         }
       ],
-      "title": "Error rate (4xx / 5xx) by route",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "description": null,
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
+          "unit": "reqps",
           "custom": {
             "axisSoftMin": 0,
             "drawStyle": "line",
-            "fillOpacity": 10,
-            "lineWidth": 1,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            }
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "showPoints": "auto",
+            "pointSize": 5,
+            "spanNulls": false
           },
-          "unit": "s"
+          "color": {
+            "mode": "palette-classic"
+          }
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 9
-      },
-      "id": 4,
       "options": {
         "legend": {
+          "showLegend": true,
           "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
+          "placement": "bottom"
         },
         "tooltip": {
           "mode": "multi",
           "sort": "desc"
         }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "histogram_quantile(0.5, sum by(http_route, le)(rate(http_server_request_duration_seconds_bucket{service_name=\"$service\"}[$__rate_interval])))",
-          "instant": false,
-          "legendFormat": "{{http_route}} p50",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "histogram_quantile(0.95, sum by(http_route, le)(rate(http_server_request_duration_seconds_bucket{service_name=\"$service\"}[$__rate_interval])))",
-          "instant": false,
-          "legendFormat": "{{http_route}} p95",
-          "range": true,
-          "refId": "B"
-        }
-      ],
-      "title": "Latency p50 & p95 by route",
-      "type": "timeseries"
+      }
     },
     {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 17
-      },
+      "type": "row",
+      "title": "Temporal workers",
       "id": 5,
-      "panels": [],
-      "title": "Temporal workflows & activities",
-      "type": "row"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "description": null,
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisSoftMin": 0,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "lineWidth": 1,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            }
-          },
-          "unit": "ops"
-        },
-        "overrides": []
-      },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 18
+        "y": 17,
+        "w": 24,
+        "h": 1
       },
-      "id": 6,
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by(workflow_type)(rate(temporal_workflow_completed_total{service_name=\"$service\"}[$__rate_interval]))",
-          "instant": false,
-          "legendFormat": "{{workflow_type}} completed",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by(workflow_type)(rate(temporal_workflow_failed_total{service_name=\"$service\"}[$__rate_interval]))",
-          "instant": false,
-          "legendFormat": "{{workflow_type}} failed",
-          "range": true,
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by(workflow_type)(rate(temporal_workflow_canceled_total{service_name=\"$service\"}[$__rate_interval]))",
-          "instant": false,
-          "legendFormat": "{{workflow_type}} canceled",
-          "range": true,
-          "refId": "C"
-        }
-      ],
-      "title": "Workflow outcomes rate",
-      "type": "timeseries"
+      "collapsed": false,
+      "panels": []
     },
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "description": null,
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisSoftMin": 0,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "lineWidth": 1,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            }
-          },
-          "unit": "ops"
-        },
-        "overrides": []
-      },
+      "id": 19,
+      "title": "Activity rate",
+      "type": "stat",
       "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 18
-      },
-      "id": 7,
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by(activity_type)(rate(temporal_activity_execution_failed_total{service_name=\"$service\"}[$__rate_interval]))",
-          "instant": false,
-          "legendFormat": "{{activity_type}} failed",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by(activity_type)(rate(temporal_activity_task_error_total{service_name=\"$service\"}[$__rate_interval]))",
-          "instant": false,
-          "legendFormat": "{{activity_type}} task error",
-          "range": true,
-          "refId": "B"
-        }
-      ],
-      "title": "Activity failures & errors rate",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "description": null,
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisSoftMin": 0,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "lineWidth": 1,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            }
-          },
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 26
+        "y": 18,
+        "w": 8,
+        "h": 5
       },
-      "id": 8,
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
       },
       "targets": [
         {
@@ -429,60 +835,59 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.95, sum by(activity_type, le)(rate(temporal_activity_execution_latency_seconds_bucket{service_name=\"$service\"}[$__rate_interval])))",
+          "expr": "sum(rate(temporal_activity_task_received_total{service_name=~\"${serviceName:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Activity rate",
+          "refId": "A",
           "instant": false,
-          "legendFormat": "{{activity_type}}",
           "range": true,
-          "refId": "A"
+          "format": "time_series"
         }
       ],
-      "title": "Activity execution latency p95",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "description": null,
       "fieldConfig": {
         "defaults": {
+          "unit": "ops",
           "color": {
-            "mode": "palette-classic"
+            "mode": "fixed",
+            "fixedColor": "green"
           },
-          "custom": {
-            "axisSoftMin": 0,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "lineWidth": 1,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            }
-          },
-          "unit": "s"
+          "noValue": "—"
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 26
-      },
-      "id": 9,
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
+        "textMode": "value",
+        "graphMode": "area",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 34
         }
+      },
+      "description": "Activity tasks received per second."
+    },
+    {
+      "id": 20,
+      "title": "Queue delay p95",
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 18,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
       },
       "targets": [
         {
@@ -490,154 +895,748 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.95, sum by(activity_type, le)(rate(temporal_activity_schedule_to_start_latency_seconds_bucket{service_name=\"$service\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le)(rate(temporal_activity_schedule_to_start_latency_seconds_bucket{service_name=~\"${serviceName:regex}\"}[$__rate_interval])))",
+          "legendFormat": "Queue delay p95",
+          "refId": "A",
           "instant": false,
-          "legendFormat": "{{activity_type}}",
           "range": true,
-          "refId": "A"
+          "format": "time_series"
         }
       ],
-      "title": "Activity schedule-to-start latency p95",
-      "type": "timeseries"
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "yellow"
+          },
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "graphMode": "area",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 34
+        }
+      },
+      "description": "Time from scheduling to the start of an activity."
     },
     {
+      "id": 21,
+      "title": "Worker slots used",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 18,
+        "w": 8,
+        "h": 5
+      },
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": null,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum(temporal_worker_task_slots_used{service_name=~\"${serviceName:regex}\"}) / (sum(temporal_worker_task_slots_used{service_name=~\"${serviceName:regex}\"}) + sum(temporal_worker_task_slots_available{service_name=~\"${serviceName:regex}\"}))",
+          "legendFormat": "Worker slots used",
+          "refId": "A",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
+          "unit": "percentunit",
           "color": {
-            "mode": "palette-classic"
+            "mode": "fixed",
+            "fixedColor": "green"
           },
-          "custom": {
-            "axisSoftMin": 0,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "lineWidth": 1,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            }
-          },
-          "unit": "none"
+          "noValue": "—"
         },
         "overrides": []
       },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "graphMode": "area",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 34
+        }
+      },
+      "description": "Fraction of all worker slots in use. Expand Temporal details for capacity by worker type."
+    },
+    {
+      "type": "row",
+      "title": "HTTP details",
+      "id": 1,
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 34
+        "y": 23,
+        "w": 24,
+        "h": 1
       },
-      "id": 10,
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "targets": [
+      "collapsed": true,
+      "panels": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "temporal_worker_task_slots_used{service_name=\"$service\"}",
-          "instant": false,
-          "legendFormat": "__auto",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
+          "description": null,
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisSoftMin": 0,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "unit": "reqps"
+            },
+            "overrides": []
           },
-          "expr": "temporal_worker_task_slots_available{service_name=\"$service\"}",
-          "instant": false,
-          "legendFormat": "__auto",
-          "range": true,
-          "refId": "B"
-        }
-      ],
-      "title": "Worker task slots (used & available)",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "description": null,
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
+          "gridPos": {
+            "x": 0,
+            "y": 24,
+            "w": 12,
+            "h": 8
           },
-          "custom": {
-            "axisSoftMin": 0,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "lineWidth": 1,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
+          "id": 23,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
             }
           },
-          "unit": "ops"
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "sum by(http_request_method, http_route)(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\"}[$__rate_interval])) / ($__rate_interval_ms / 1000)",
+              "instant": false,
+              "legendFormat": "{{http_request_method}} {{http_route}}",
+              "range": true,
+              "refId": "A",
+              "interval": "1m"
+            }
+          ],
+          "title": "Request rate by method/route",
+          "type": "timeseries"
         },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 34
-      },
-      "id": 11,
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by(operation, status_code)(rate(temporal_request_failure_total{service_name=\"$service\"}[$__rate_interval]))",
-          "instant": false,
-          "legendFormat": "{{operation}} ({{status_code}})",
-          "range": true,
-          "refId": "A"
+          "description": null,
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisSoftMin": 0,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "unit": "reqps"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 24,
+            "w": 12,
+            "h": 8
+          },
+          "id": 3,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "sum by(http_route, http_response_status_code)(increase(http_server_request_duration_seconds_count{service_name=~\"${serviceName:regex}\",http_response_status_code=~\"[45]..\"}[$__rate_interval])) / ($__rate_interval_ms / 1000)",
+              "instant": false,
+              "legendFormat": "{{http_route}} ({{http_response_status_code}})",
+              "range": true,
+              "refId": "A",
+              "interval": "1m"
+            }
+          ],
+          "title": "Error rate (4xx / 5xx) by route",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": null,
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisSoftMin": 0,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 32,
+            "w": 24,
+            "h": 8
+          },
+          "id": 4,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "histogram_quantile(0.5, sum by(http_route, le)(increase(http_server_request_duration_seconds_bucket{service_name=~\"${serviceName:regex}\"}[$__rate_interval])))",
+              "instant": false,
+              "legendFormat": "{{http_route}} p50",
+              "range": true,
+              "refId": "A",
+              "interval": "1m"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "histogram_quantile(0.95, sum by(http_route, le)(increase(http_server_request_duration_seconds_bucket{service_name=~\"${serviceName:regex}\"}[$__rate_interval])))",
+              "instant": false,
+              "legendFormat": "{{http_route}} p95",
+              "range": true,
+              "refId": "B",
+              "interval": "1m"
+            }
+          ],
+          "title": "Latency p50 & p95 by route",
+          "type": "timeseries"
         }
-      ],
-      "title": "Temporal RPC failures",
-      "type": "timeseries"
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Temporal details",
+      "id": 22,
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": true,
+      "panels": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": null,
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisSoftMin": 0,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "unit": "ops"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 25,
+            "w": 12,
+            "h": 8
+          },
+          "id": 6,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "sum by(workflow_type)(rate(temporal_workflow_completed_total{service_name=~\"${serviceName:regex}\"}[$__rate_interval]))",
+              "instant": false,
+              "legendFormat": "{{workflow_type}} completed",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "sum by(workflow_type)(rate(temporal_workflow_failed_total{service_name=~\"${serviceName:regex}\"}[$__rate_interval]))",
+              "instant": false,
+              "legendFormat": "{{workflow_type}} failed",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "sum by(workflow_type)(rate(temporal_workflow_canceled_total{service_name=~\"${serviceName:regex}\"}[$__rate_interval]))",
+              "instant": false,
+              "legendFormat": "{{workflow_type}} canceled",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Workflow outcomes rate",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": null,
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisSoftMin": 0,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "unit": "ops"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 25,
+            "w": 12,
+            "h": 8
+          },
+          "id": 7,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "sum by(activity_type)(rate(temporal_activity_execution_failed_total{service_name=~\"${serviceName:regex}\"}[$__rate_interval]))",
+              "instant": false,
+              "legendFormat": "{{activity_type}} failed",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "sum by(activity_type)(rate(temporal_activity_task_error_total{service_name=~\"${serviceName:regex}\"}[$__rate_interval]))",
+              "instant": false,
+              "legendFormat": "{{activity_type}} task error",
+              "range": true,
+              "refId": "B"
+            }
+          ],
+          "title": "Activity failures & errors rate",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": null,
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisSoftMin": 0,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 33,
+            "w": 12,
+            "h": 8
+          },
+          "id": 8,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "histogram_quantile(0.95, sum by(activity_type, le)(rate(temporal_activity_execution_latency_seconds_bucket{service_name=~\"${serviceName:regex}\"}[$__rate_interval])))",
+              "instant": false,
+              "legendFormat": "{{activity_type}}",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Activity execution latency p95",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": null,
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisSoftMin": 0,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 33,
+            "w": 12,
+            "h": 8
+          },
+          "id": 9,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "histogram_quantile(0.95, sum by(task_queue, le)(rate(temporal_activity_schedule_to_start_latency_seconds_bucket{service_name=~\"${serviceName:regex}\"}[$__rate_interval])))",
+              "instant": false,
+              "legendFormat": "{{task_queue}}",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Activity schedule-to-start latency p95",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": null,
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisSoftMin": 0,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 41,
+            "w": 12,
+            "h": 8
+          },
+          "id": 10,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "temporal_worker_task_slots_used{service_name=~\"${serviceName:regex}\"}",
+              "instant": false,
+              "legendFormat": "{{worker_type}} · used",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "temporal_worker_task_slots_available{service_name=~\"${serviceName:regex}\"}",
+              "instant": false,
+              "legendFormat": "{{worker_type}} · available",
+              "range": true,
+              "refId": "B"
+            }
+          ],
+          "title": "Worker task slots (used & available)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": null,
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisSoftMin": 0,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "unit": "ops"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 41,
+            "w": 12,
+            "h": 8
+          },
+          "id": 11,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "sum by(operation, status_code)(rate(temporal_request_failure_total{service_name=~\"${serviceName:regex}\"}[$__rate_interval]))",
+              "instant": false,
+              "legendFormat": "{{operation}} ({{status_code}})",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Temporal RPC failures",
+          "type": "timeseries"
+        }
+      ]
     }
   ],
   "refresh": "1m",
   "schemaVersion": 42,
   "tags": [
     "bookings",
+    "apm",
     "otel",
     "temporal"
   ],
@@ -651,44 +1650,41 @@
         "name": "datasource",
         "query": "prometheus",
         "refresh": 1,
-        "type": "datasource"
+        "type": "datasource",
+        "label": "Data source",
+        "hide": 2
       },
       {
         "current": {
-          "selected": true,
           "text": "bookings-dev",
-          "value": "bookings-dev"
+          "value": "bookings-dev",
+          "selected": true
         },
         "datasource": {
           "type": "prometheus",
           "uid": "${datasource}"
         },
-        "definition": "label_values(http_server_request_duration_seconds_count, service_name)",
-        "includeAll": false,
+        "definition": "label_values({__name__=~\"http_server_request_duration_seconds_count|temporal_worker_task_slots_available\",service_name=~\"bookings(-.+)?\"}, service_name)",
+        "includeAll": true,
         "label": "Service",
         "multi": false,
-        "name": "service",
-        "options": [
-          {
-            "selected": true,
-            "text": "bookings-dev",
-            "value": "bookings-dev"
-          }
-        ],
+        "name": "serviceName",
+        "options": [],
         "query": {
           "qryType": 1,
-          "query": "label_values(http_server_request_duration_seconds_count, service_name)",
+          "query": "label_values({__name__=~\"http_server_request_duration_seconds_count|temporal_worker_task_slots_available\",service_name=~\"bookings(-.+)?\"}, service_name)",
           "refId": "service"
         },
         "refresh": 2,
         "regex": "",
         "sort": 1,
-        "type": "query"
+        "type": "query",
+        "allValue": "bookings(-.+)?"
       }
     ]
   },
   "time": {
-    "from": "now-6h",
+    "from": "now-15m",
     "to": "now"
   },
   "timezone": "browser",
