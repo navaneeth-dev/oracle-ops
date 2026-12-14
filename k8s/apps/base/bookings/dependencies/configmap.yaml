@@ -8,7 +8,6 @@ data:
   TEMPORAL_ADDRESS: bookings-temporal-frontend:7233
   TEMPORAL_NAMESPACE: default
   TEMPORAL_TASK_QUEUE: bookings-dev
-  BOOKINGS_DATA_MODE: live
   OWNER_EMAIL: me@rizexor.com
   DEV_AUTH: 'false'
   PUBLIC_URL: https://bookings-dev.oci.fossindia.ovh
