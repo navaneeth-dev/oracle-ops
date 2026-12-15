@@ -67,7 +67,7 @@ in
 
   virtualisation.oci-containers.containers = {
     ente-museum = {
-      image = "ghcr.io/ente/server:latest@sha256:f8c33e9bc1d5b7079dcda51522dd9f4fb28d93bef8655d95be54a978acc43408";
+      image = "ghcr.io/ente/server:latest@sha256:a6017ea58c2499bc0c5818d368093e1e8e68fcc8c261c6c49cdcc981a03996e4";
       volumes = [ "${config.sops.templates."museum.yaml".path}:/museum.yaml:ro" ];
       dependsOn = [ "ente-postgres" ];
       extraOptions = [
