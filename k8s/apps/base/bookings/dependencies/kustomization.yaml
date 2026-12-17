@@ -15,5 +15,5 @@ resources:
   - temporal-visibility-secret.yaml
   - temporal.yaml
   - vmprobe.yaml
-  - web-networkpolicy.yaml
+  - api-networkpolicy.yaml
   - secret-notifications.yaml

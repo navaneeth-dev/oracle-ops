@@ -1,13 +1,13 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: bookings-web
+  name: bookings-api
   namespace: bookings-dev
 spec:
   podSelector:
     matchLabels:
       app.kubernetes.io/instance: bookings
-      app.kubernetes.io/controller: web
+      app.kubernetes.io/controller: api
   policyTypes:
     - Ingress
   ingress:

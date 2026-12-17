@@ -1,17 +1,6 @@
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
 metadata:
-  name: bookings-web
-  namespace: bookings-dev
-spec:
-  image: ghcr.io/navaneeth-dev/movie-booking-web
-  interval: 24h
-  secretRef:
-    name: bookings-ghcr
----
-apiVersion: image.toolkit.fluxcd.io/v1
-kind: ImageRepository
-metadata:
   name: bookings-backend
   namespace: bookings-dev
 spec:
@@ -19,19 +8,6 @@ spec:
   interval: 24h
   secretRef:
     name: bookings-ghcr
----
-apiVersion: image.toolkit.fluxcd.io/v1
-kind: ImagePolicy
-metadata:
-  name: bookings-web
-  namespace: bookings-dev
-spec:
-  imageRepositoryRef:
-    name: bookings-web
-  digestReflectionPolicy: IfNotPresent
-  policy:
-    semver:
-      range: '>=0.0.0'
 ---
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImagePolicy
