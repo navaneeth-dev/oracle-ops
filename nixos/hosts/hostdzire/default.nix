@@ -67,6 +67,7 @@
     extraGroups = [ "wheel" ];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICiUB1MgFciQ63LsGGBwHVjCtf1cn50BdxN9jTtfTPGF rize@legion"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICJQg7NfiYTfcO4kQSNfVrVv4MWU+YzNTdPNox5bTt/V rize@oci-bom"
     ];
   };
   security.sudo.wheelNeedsPassword = false;
