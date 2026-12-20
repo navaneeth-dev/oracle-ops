@@ -78,7 +78,8 @@ editions in `docs/previous-setups/`, and runbooks in `docs/operations/`.
 
 The production Kubernetes context is configured through mise in
 `clusters/prod/mise.toml`. It sets `KUBECONFIG` to
-`clusters/prod/talos/kubeconfig` and selects the production kubectl version.
+`clusters/prod/talos/kubeconfig`, while `kubectl` and other CLI tool versions
+are inherited from the root `mise.toml`.
 
 Run production Kubernetes commands from `clusters/prod` with mise:
 
