@@ -1,4 +1,5 @@
-machine:
-  time:
-    servers:
-      - 169.254.169.254
+apiVersion: v1alpha1
+kind: TimeSyncConfig
+ntp:
+  servers:
+    - 169.254.169.254

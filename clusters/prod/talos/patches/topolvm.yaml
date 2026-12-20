@@ -1,4 +1,3 @@
-machine:
-  kernel:
-    modules:
-      - name: dm-thin-pool
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: dm-thin-pool
