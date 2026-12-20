@@ -6,5 +6,5 @@ TF_VAR_cluster_name = "oracle-hyd-cluster"
 
 [tools]
 cilium-hubble = "1.20.5"
-kubectl = "1.37.4"
+kubectl = "1.38.0"
 talosctl = "v1.14.8"
