@@ -32,7 +32,10 @@ in
         REDIS_PORT = redisPort;
       };
       environmentFiles = [ config.sops.templates."immich.env".path ];
-      volumes = [ "${root}/library:/data" ];
+      volumes = [
+        "${root}/library:/data"
+        "${root}/cache:/cache"
+      ];
       dependsOn = [
         "immich-postgres"
         "immich-redis"
@@ -46,7 +49,7 @@ in
     };
 
     immich-postgres = {
-      image = "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23";
+      image = "ghcr.io/immich-app/postgres:19-vectorchord1.5.0@sha256:a1c18549fff597b92a7b7dbe25aac3f0a284195b2ca49d89a5fb15a1a226e0c3";
       environment = {
         PGPORT = pgPort;
         POSTGRES_USER = "postgres";
@@ -94,7 +97,7 @@ in
     # Created here rather than by tmpfiles, so they land on the mounted LV.
     podman-immich-server = {
       unitConfig.RequiresMountsFor = [ root ];
-      preStart = "mkdir -p ${root}/library";
+      preStart = "mkdir -p ${root}/library ${root}/cache";
     };
     podman-immich-postgres = {
       unitConfig.RequiresMountsFor = [ root ];

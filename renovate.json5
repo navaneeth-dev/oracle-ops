@@ -54,11 +54,11 @@
       allowedVersions: '/^15([.-]|$)/',
     },
     {
-      description: 'Keep Immich on PostgreSQL 14 until its data is migrated',
+      description: 'Keep Immich on PostgreSQL 19 until its data is migrated',
       matchDatasources: ['docker'],
       matchPackageNames: ['ghcr.io/immich-app/postgres'],
       matchFileNames: ['nixos/hosts/hostdzire/immich.nix'],
-      allowedVersions: '/^14([.-]|$)/',
+      allowedVersions: '/^19([.-]|$)/',
     },
     {
       description: 'Update Tdarr server and node together for manual review',
