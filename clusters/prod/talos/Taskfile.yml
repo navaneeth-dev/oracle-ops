@@ -6,6 +6,6 @@ includes:
     dir: .
     vars:
       FLUX_CLUSTER_PATH: oracle
-      KUBERNETES_VERSION: "1.36.5"
+      KUBERNETES_VERSION: "1.36.8"
       TALOS_VERSION: "v1.14.8"
       NODE_IP: "10.0.0.11"

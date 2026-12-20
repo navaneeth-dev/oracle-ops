@@ -85,6 +85,33 @@ API endpoints or certificate SANs. The issuer and audiences remain
 and need not be reachable. Regenerate future configs with the upgraded
 Kubernetes version to avoid accidentally downgrading component images.
 
+## 2026-12-20 production upgrade
+
+- Talos `v1.13.12` → `v1.14.8` (Linux `6.18.67-talos`, containerd `2.3.8`,
+  Tailscale extension `1.106.3`; schematic stayed
+  `4a0d65c669d46663f377e7161e50cfd570c401f26fd9e7bda34a0216b6f1922b`).
+- Cilium `1.20.4` → `1.20.6` through the shared base and Flux.
+- Kubernetes `v1.36.5` → `v1.36.8`, including control-plane components,
+  kube-proxy, kubelet, and extra manifests (`metrics-server` `v0.9.0` → `v0.9.2`).
+  Stayed on Kubernetes `1.36.x` because Cilium `1.20` officially supports
+  `1.33–1.36` (Kubernetes `1.37` support lands in Cilium `1.21`, still pre-release).
+- Saved a private etcd snapshot before starting
+  (`/tmp/opencode/etcd-prod-before-20261220.snapshot`, revision `174654113`).
+- After the Talos reboot, the node remained cordoned (`Ready,SchedulingDisabled`)
+  and was uncordoned manually with `kubectl uncordon`.
+- As on 2026-10-25, static `kube-apiserver` replacement stalled during
+  `upgrade-k8s` (`config version mismatch: got "1", expected "2"`). Restarting
+  kubelet (`talosctl service kubelet restart`) and rerunning `task common:upgrade-k8s`
+  completed all remaining control-plane, kubelet, and manifest updates cleanly.
+- Final checks passed: Talos `v1.14.8` health, node Ready on `v1.36.8`,
+  `kubectl top node` metrics API, Cilium `1.20.6` status `OK`, all active pods
+  and Flux Kustomizations/HelmReleases Ready, and 200/302 responses from
+  `speed`, `authentik`, `grafana`, and `start` under `*.oci.fossindia.ovh`.
+- [Instatus maintenance](https://status.fossindia.ovh/cmxvhenb705l21mlinu3lpltf)
+  ran from **12:17 to 13:02 Asia/Calcutta** covering Oracle production components.
+  Note: qBittorrent's public monitor routes through the Oracle Envoy Gateway, so
+  include qBittorrent in future Oracle node reboot windows.
+
 ## 2026-10-25 production upgrade
 
 - Talos `v1.12.9` → `v1.13.12` (stopped at the requested n−1 minor).
