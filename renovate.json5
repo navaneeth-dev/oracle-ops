@@ -61,6 +61,12 @@
       allowedVersions: '/^19([.-]|$)/',
     },
     {
+      description: 'Keep kubectl on 1.36.x to match the cluster Kubernetes version',
+      matchManagers: ['mise'],
+      matchDepNames: ['kubectl'],
+      allowedVersions: '/^1\\.36([.-]|$)/',
+    },
+    {
       description: 'Update Tdarr server and node together for manual review',
       groupName: 'tdarr',
       matchDatasources: [
