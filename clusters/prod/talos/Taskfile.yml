@@ -7,5 +7,5 @@ includes:
     vars:
       FLUX_CLUSTER_PATH: oracle
       KUBERNETES_VERSION: "1.36.5"
-      TALOS_VERSION: "v1.13.12"
+      TALOS_VERSION: "v1.14.8"
       NODE_IP: "10.0.0.11"
