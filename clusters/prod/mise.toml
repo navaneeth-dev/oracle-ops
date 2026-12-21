@@ -5,4 +5,4 @@ TALOSCONFIG = "{{config_root}}/talos/talosconfig"
 TF_VAR_cluster_name = "oracle-hyd-cluster"
 
 [tools]
-cilium-hubble = "1.20.5"
+cilium-hubble = "1.20.6"
