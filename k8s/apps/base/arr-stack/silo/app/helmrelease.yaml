@@ -39,7 +39,7 @@ spec:
           app:
             image:
               repository: ghcr.io/silo-server/silo-server
-              tag: build-3572@sha256:88c5a22e1f23cf22974218a50e8bfcbbff789eb54af872a2f435d34ad52999a5
+              tag: build-3602@sha256:8990ea8b3d10f385777f1414b5e83cba84cabd57643422a1d974b4a42c5d3c7a
             # Skip the image's root-only s6 init and its bundled PostgreSQL
             # and Redis; Silo runs directly against the CNPG cluster.
             command: ["silo"]
