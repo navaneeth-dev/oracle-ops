@@ -18,7 +18,7 @@ in
   # faces, smart search and OCR stay off.
   virtualisation.oci-containers.containers = {
     immich-server = {
-      image = "ghcr.io/immich-app/immich-server:v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0";
+      image = "ghcr.io/immich-app/immich-server:v4.0.1@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907";
       environment = {
         TZ = "Asia/Kolkata";
         IMMICH_HOST = "127.0.0.1";
