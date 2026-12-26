@@ -88,6 +88,40 @@ API endpoints or certificate SANs. The issuer and audiences remain
 and need not be reachable. Regenerate future configs with the upgraded
 Kubernetes version to avoid accidentally downgrading component images.
 
+## 2026-12-26 production upgrade
+
+- Talos `v1.14.8` → `v1.15.0` (Linux `7.3.10-talos`, containerd `2.3.9`,
+  etcd `3.7.5`, Tailscale extension `1.106.4`; schematic stayed
+  `4a0d65c669d46663f377e7161e50cfd570c401f26fd9e7bda34a0216b6f1922b`).
+- Kubernetes stayed on `v1.36.8` (Cilium `1.20.6` officially supports
+  `1.33–1.36`; Cilium `1.21` is still pre-release).
+- Saved a private etcd snapshot before starting
+  (`/tmp/talos-upgrade-20261226/etcd-prod-before-20261226.snapshot`,
+  revision `179381040`, hash `d21c33eb`).
+- Upgraded Talos OS first with `talosctl v1.14.8` so the node could accept
+  Talos `v1.15.0` document kinds; the upgrade uncordoned the node cleanly
+  after reboot with no manual uncordon or kubelet restart needed.
+- Bumped `talosctl` to `1.15.0` in `mise.toml`, migrated
+  `clusters/prod/talos/patches/monitoring.yaml` from legacy `cluster.etcd`
+  to `EtcdMemberConfig`, reviewed the dry-run diff, and applied the generated
+  `v1.15.0` config without a reboot (`EtcdCAConfig`, `EtcdMemberConfig` with
+  `--listen-metrics-urls=http://0.0.0.0:2381`, `DiskSMARTConfig`,
+  `WorkloadResourceConfig` `512Mi`, and `KubePrismConfig` `readinessCheck: true`).
+  `KubeServiceAccountConfig` kept `https://140.245.250.113:6443`,
+  `KubeFlannelCNIConfig` stayed deleted, and `RawVolumeConfig` `csi-data`
+  remained intact.
+- Final checks passed: `talosctl health`, `PCRLockStatus` `11`, `SMARTStatus`
+  healthy for `sda`/`sdb`, etcd `3.7.5` (`EtcdMembershipStatus` `member`),
+  node Ready on `v1.36.8`, `kubectl top node`, Cilium `1.20.6` status `OK`,
+  all 3 CNPG clusters healthy, TopoLVM pods Running, all active Deployments,
+  StatefulSets, DaemonSets, and Flux Kustomizations/HelmReleases Ready, and
+  HTTP 200/302 responses from `speed` (`200`), `authentik` (`302`), `grafana`
+  (`302`), and `start` (`200`) under `*.oci.fossindia.ovh`.
+- [Instatus maintenance](https://status.fossindia.ovh/cmy46dzwk0l2d0wqm92io5s5w)
+  covered the 12 Oracle-affected components (including `qBittorrent`) from
+  **14:17 to 14:23 Asia/Calcutta** (within the planned 45-minute window).
+  Public summary returned `UP` with `0` active maintenances afterwards.
+
 ## 2026-12-20 production upgrade
 
 - Talos `v1.13.12` → `v1.14.8` (Linux `6.18.67-talos`, containerd `2.3.8`,
