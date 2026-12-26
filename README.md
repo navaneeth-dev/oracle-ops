@@ -58,6 +58,10 @@ GitOps-managed Kubernetes homelab on the Oracle Cloud Always Free tier.
   </tr>
 </table>
 
+## Cross-region media storage
+
+![Oracle Cloud Kubernetes pods in Hyderabad mount HostDZire storage in Mumbai over Tailscale using NFSv4.2](docs/assets/hostdzire-nfs.svg)
+
 ## Repository layout
 
 | Path                     | Contents                                                |
