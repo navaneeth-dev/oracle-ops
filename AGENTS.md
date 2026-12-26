@@ -89,5 +89,5 @@ mise exec -- kubectl config current-context
 ```
 
 Use this configuration when inspecting or verifying production deployments.
-The repository root mise configuration points to a different kubeconfig, so a
+The repository root mise configuration does not set a cluster kubeconfig, so a
 missing context there does not mean production cluster access is unavailable.
