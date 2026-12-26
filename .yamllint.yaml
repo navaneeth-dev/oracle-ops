@@ -1,7 +1,6 @@
 extends: default
 
 ignore: |
-  .amp/
   *.sops.yaml
 
 rules:

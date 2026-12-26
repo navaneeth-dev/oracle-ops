@@ -45,10 +45,13 @@ mise defaults.
    Choose a Kubernetes minor supported by both. Upgrade Cilium one minor at a
    time and run the chart's preflight DaemonSet and policy validator before
    each minor upgrade; remove the preflight resources afterwards.
-2. From `clusters/prod`, take an etcd snapshot with
-   `mise exec -- talosctl etcd snapshot ../../.amp/in/<snapshot-name>`.
-   Keep it private: it contains cluster secrets. `/.amp/in/` must be excluded
-   in `.git/info/exclude` before using it.
+2. Save an etcd snapshot in a private directory outside the repository:
+   ```sh
+   mkdir -p -m 0700 /tmp/talos-upgrade
+   cd clusters/prod && mise exec -- talosctl etcd snapshot /tmp/talos-upgrade/<snapshot-name>
+   chmod 600 /tmp/talos-upgrade/<snapshot-name>
+   ```
+   Keep it private: it contains cluster secrets.
 3. Update `TALOS_VERSION` in `clusters/prod/talos/Taskfile.yml`, leaving
    `KUBERNETES_VERSION` at the running version until the OS upgrade is healthy.
    From `clusters/prod/talos`, run `mise exec -- task common:genconfig`, then
