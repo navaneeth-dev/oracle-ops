@@ -7,6 +7,7 @@
   imports = [
     ./disko.nix
     ./tdarr.nix
+    ./tdarr-bridge.nix
     ./qbittorrent.nix
     ./arr-proxy.nix
     ./traefik.nix
@@ -134,9 +135,7 @@
       mode = "2775";
     };
   }
-  # The folders the arr-stack apps expect. Tdarr's folder watchers attach at
-  # start-up and never notice a library root that appears later, so these
-  # must exist before it starts.
+  # Create the library roots before Tdarr's startup scan.
   //
     lib.genAttrs
       (map (d: "/srv/nfs-data/oracle/${d}") [

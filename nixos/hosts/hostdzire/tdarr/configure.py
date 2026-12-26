@@ -16,17 +16,21 @@ FLOW_ID = "boosted-stereo"
 MEDIA = "/srv/nfs-data/oracle/media"
 
 
-def crud(collection, mode, doc_id="", obj=None):
-    data = {"collection": collection, "mode": mode, "docID": doc_id}
-    if obj is not None:
-        data["obj"] = obj
+def post(endpoint, data):
     req = urllib.request.Request(
-        f"{URL}/api/v2/cruddb",
+        f"{URL}/api/v2/{endpoint}",
         data=json.dumps({"data": data}).encode(),
         headers={"content-type": "application/json"},
     )
     with urllib.request.urlopen(req) as res:
-        body = res.read()
+        return res.read()
+
+
+def crud(collection, mode, doc_id="", obj=None):
+    data = {"collection": collection, "mode": mode, "docID": doc_id}
+    if obj is not None:
+        data["obj"] = obj
+    body = post("cruddb", data)
     return json.loads(body) if body else None
 
 
@@ -98,20 +102,20 @@ for priority, (lib_id, name, folder) in enumerate(
         "cache": "/srv/tdarr/cache",
         "container": ".mkv",
         "containerFilter": "mkv",
-        "folderWatching": True,
-        # inotify also sees writes through NFS; the fallback interval is in ms.
-        "useFsEvents": True,
-        "folderWatchScanInterval": 60000,
+        # The bridge submits the final paths after import, not intermediate writes.
+        "folderWatching": False,
         "scanOnStart": True,
         "scannerThreadCount": 1,
         "processTranscodes": True,
         "processHealthChecks": False,
-        "holdNewFiles": True,  # let Radarr/Sonarr finish importing first
-        "holdFor": 600,
-        "holdForDisplayUnit": "minutes",
+        "holdNewFiles": False,
         "filterHardlinked": False,  # library files are hardlinks of torrents
         "flowId": FLOW_ID,
     })
     lib["decisionMaker"].update({"settingsPlugin": False, "settingsFlows": True,
                                  "settingsVideo": False, "settingsAudio": False})
     upsert("LibrarySettingsJSONDB", lib)
+    # Updating the database alone leaves any existing watcher running.
+    post("toggle-folder-watch", {
+        "dbID": lib_id, "folder": folder, "status": False, "auto": False,
+    })

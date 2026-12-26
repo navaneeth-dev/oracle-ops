@@ -12,6 +12,7 @@ It was installed with `nixos-anywhere` on 2026-10-29.
 | `hosts/hostdzire/default.nix` | Network, users, SSH, firewall, Tailscale, NFS server, node-exporter |
 | `hosts/hostdzire/disko.nix` | Disk layout: GPT, 1 MiB BIOS boot, LVM `vg0` with 64 GiB ext4 `/`, 4 TiB ext4 `/srv`, 800 GiB XFS `/srv/garage`, about 1 TiB left free |
 | `hosts/hostdzire/tdarr.nix` | Tdarr server + node as Podman containers, plus `tdarr-configure` |
+| `hosts/hostdzire/tdarr-bridge.nix` | [Tdarr Bridge](https://github.com/navaneeth-dev/tdarr-bridge) receives Radarr and Sonarr webhooks over Tailscale |
 | `hosts/hostdzire/tdarr/` | The flow script, `configure.py`, library defaults |
 | `hosts/hostdzire/qbittorrent.nix` | qBittorrent as a Podman container; see `docs/operations/qbittorrent-hostdzire.md` |
 | `hosts/hostdzire/arr-proxy.nix` | tinyproxy on `tailscale0:8888` for Sonarr and Radarr in oracle-prod |
@@ -27,7 +28,7 @@ It was installed with `nixos-anywhere` on 2026-10-29.
   (`users.mutableUsers = false`).
 - **Firewall:** public TCP is 22, Traefik's 80 and 443, and qBittorrent's
   41047 (also UDP), plus Tailscale's UDP 41641. NFS (2049), node-exporter (9100), the Tdarr UI
-  (8265), qBittorrent's WebUI (8080) and tinyproxy (8888) are open only on
+  (8265), Tdarr Bridge (5004), qBittorrent's WebUI (8080) and tinyproxy (8888) are open only on
   `tailscale0`.
   Tailscale runs with `--netfilter-mode=nodivert`. Its default mode accepts
   everything on `tailscale0` before the NixOS firewall sees it, which left
@@ -37,11 +38,10 @@ It was installed with `nixos-anywhere` on 2026-10-29.
   applied at boot by `tdarr-configure` from the files in this repo; there's no
   manual `configure.py` step.
 - **The arr-stack folders** under `media/` and `torrents/` are created at boot.
-  Tdarr's watchers attach at start-up and never notice a root that appears
-  later.
-- **Tdarr watches the libraries with inotify** (`useFsEvents: true`) instead
-  of polling. The kernel raises inotify events for files written through the
-  NFS server, so imports from the cluster show up within about 30 s.
+  This keeps the library roots available for Tdarr's startup scan.
+- **Radarr and Sonarr notify Tdarr after import.** The bridge accepts
+  webhooks from the Oracle node over Tailscale. See
+  [Tdarr operations](../docs/operations/tdarr/README.md) for setup and recovery.
 - **`/srv` is its own logical volume**, and about 1 TiB of `vg0` stays free.
   That space is for a later LUKS-encrypted volume (e.g. Immich photos) or for
   growing `/srv` or `/srv/garage` online with `lvextend -r`.

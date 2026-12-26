@@ -19,7 +19,7 @@ over NFS.
 
 | Item | Value |
 | --- | --- |
-| Images | `ghcr.io/haveagitgat/tdarr` and `tdarr_node`, both pinned to `2.96.01` |
+| Images | `ghcr.io/haveagitgat/tdarr` and `tdarr_node`, pinned by digest in `tdarr.nix` |
 | Server | `tdarr`, capped at 768 MiB; host networking with the firewall allowing the web UI (8265) only on `tailscale0` |
 | Node | `tdarr-node` (`hostdzire`), capped at 1 GiB and 1.5 CPUs; one CPU transcode worker, no health-check workers |
 | State | `/srv/tdarr/{server,configs,logs}` |
@@ -28,11 +28,34 @@ over NFS.
 | Ownership | `PUID`/`PGID` 1000 (`rize`), the same as the media; the NFS export squashes clients to it. Replacement files are set to 0644. |
 | Boot | NixOS generates `podman-tdarr` and `podman-tdarr-node` systemd services. `tdarr-configure` applies the flow and libraries once the server API is ready. |
 
-Both libraries watch their folders with inotify (`useFsEvents: true`) and
-also scan on start. NFS writes trigger inotify events on the storage host.
-Only `.mkv` files are considered. New files wait 10 minutes (hold) so
-Radarr and Sonarr can finish importing. The hardlink filter is off because
-library files are hardlinks of the seeding torrents.
+## Import notifications
+
+Radarr and Sonarr send completed imports, upgrades, renames and file deletions
+to [Tdarr Bridge](https://github.com/navaneeth-dev/tdarr-bridge). The bridge
+maps `/hostdzire/media/{movies,tv}` to the matching Tdarr libraries under
+`/srv/nfs-data/oracle/media`. Sonarr's separate anime root is not a Tdarr
+library. Only `.mkv` files are eligible for the stereo flow. Torrent hardlinks
+are allowed.
+
+The Tailscale policy must allow `100.92.137.3` (Oracle) to reach
+`100.124.57.7` (HostDZire) on `tcp:5004`. To recreate the connection in
+each app, use Settings → Connect → Webhook:
+
+- Name: `Tdarr Bridge`. POST to `http://100.124.57.7:5004/api/events` over
+  Tailscale. Use username `tdarr` and the `password` from
+  `nixos/hosts/hostdzire/tdarr-bridge.sops.yaml` (decrypt with SOPS).
+- Enable import, upgrade, rename, file deletion and file deletion for upgrade.
+  Leave Grab off. Test and save.
+- Check `journalctl -u tdarr-bridge` on HostDZire.
+  The bridge queues accepted notifications under `/var/lib/tdarr-bridge`
+  while Tdarr is unavailable. The webhook test checks connectivity and
+  credentials; it doesn't submit a media file.
+
+Folder watching and the post-scan hold are disabled. The single worker can
+start as soon as a scan queues a file. An upgrade does not stop an active
+encode. Both libraries still scan at startup. For a missed webhook or a
+manual import outside the Arr apps, use **Scan (Find new)** in Tdarr,
+not **Scan (Fresh)**, which clears the library's processing history.
 
 ## Flow: "Boosted stereo track"
 
