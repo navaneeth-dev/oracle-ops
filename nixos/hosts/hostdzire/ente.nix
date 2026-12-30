@@ -80,7 +80,7 @@ in
     # Photos on 3000 and public albums on 3002; the image also serves its
     # other apps on 3001-3010, all closed by the firewall.
     ente-web = {
-      image = "ghcr.io/ente/web:latest@sha256:9e3daeb32c14115d428d8cddb927250a24c438dd40ec0cdd5ee25d5374e136af";
+      image = "ghcr.io/ente/web:latest@sha256:a8b8e56656658031b9768bced5eac842dee40c5e12c9827b739640fb6387eda5";
       environment.ENTE_API_ORIGIN = "https://ente.fossindia.ovh";
       extraOptions = [
         "--network=host"
