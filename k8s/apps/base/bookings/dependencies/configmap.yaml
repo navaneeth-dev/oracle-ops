@@ -9,7 +9,6 @@ data:
   TEMPORAL_NAMESPACE: default
   TEMPORAL_TASK_QUEUE: bookings-dev
   ENABLE_BOOKMYSHOW_BOOKING: 'true'
-  BOOKMYSHOW_OWNER: me@rizexor.com
   DEV_AUTH: 'false'
   PUBLIC_URL: https://bookings.fossindia.ovh
   OIDC_ISSUER: https://authentik.oci.fossindia.ovh/application/o/bookings-dev/
